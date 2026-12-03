@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ben Lewandowski</title>
+<meta name="description" content="Ben Lewandowski, in one line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;900&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, first person, one sentence at a time.
+   IDEA: one white line that never lifts: desk, laptop, phone, horizon, a sent message, an underline.
+   PICTURE: the line itself, and a lock screen where the story arrives as notifications.
+   COLOUR and TYPE: black and white only; Red Hat Text for words, Red Hat Display for the last line.
+   LAYOUT: pinned canvas; a statement column left of the phone on wide screens, below it on phones. */
+html,body{margin:0;background:#000;color:#fff}
+body{font:400 18px/1.45 "Red Hat Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+#track{height:2700vh}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#say{position:fixed;left:7vw;top:50%;width:min(31vw,460px);transform:translateY(-50%);pointer-events:none;opacity:0}
+#say .k{display:block;font-size:15px;color:#8c8c8c;margin-bottom:14px}
+#say .m{display:block;font:500 clamp(24px,2.3vw,34px)/1.22 "Red Hat Text",system-ui,sans-serif;text-wrap:pretty}
+#end{position:fixed;left:0;right:0;bottom:8vh;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px;font-size:16px;opacity:0;pointer-events:none;padding:0 20px}
+#end a{color:#fff;text-underline-offset:5px;padding:10px 0}
+#end a:hover{opacity:.65}
+#end a:focus-visible{outline:1px solid #fff;outline-offset:4px}
+#hint{position:fixed;left:50%;bottom:6vh;width:1px;height:44px;background:#fff;opacity:.55;transform-origin:top;animation:h 1.8s ease-in-out infinite}
+@keyframes h{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+#snd{position:fixed;top:18px;right:20px;z-index:5;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:22px;font:500 14px "Red Hat Text",system-ui,sans-serif;cursor:pointer;transition:border-color .2s,background .2s}
+#snd:hover{border-color:#fff}
+#snd:focus-visible{outline:1px solid #fff;outline-offset:3px}
+#snd .bars{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+#snd .bars i{display:block;width:2px;height:3px;background:#fff;transition:height .2s}
+#snd.on .bars i{animation:eq 1s ease-in-out infinite}
+#snd.on .bars i:nth-child(2){animation-delay:.2s}#snd.on .bars i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:820px),(orientation:portrait){
+  #say{left:6vw;right:6vw;width:auto;top:auto;bottom:11vh;transform:none;text-align:center}
+  #say .k{margin-bottom:8px;font-size:14px}
+  #say .m{font-size:clamp(19px,5vw,24px)}
+}
+@media(prefers-reduced-motion:reduce){#hint{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div id="track"></div>
+<p id="say" aria-hidden="true"><span class="k"></span><span class="m"></span></p>
+<div id="hint" aria-hidden="true"></div>
+<button id="snd" type="button" aria-pressed="false"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lbl">Sound off</span></button>
+<nav id="end" aria-label="Links">
+  <a href="mailto:benlewandowski000@gmail.com">benlewandowski000@gmail.com</a>
+  <a href="https://x.com/benlewandowski_">X</a>
+  <a href="https://www.linkedin.com/in/ben-lewandowski-/">LinkedIn</a>
+</nav>
+<ol class="sr" id="story"></ol>
+
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),sayEl=document.getElementById('say'),endEl=document.getElementById('end'),hint=document.getElementById('hint');
+const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,R=(u,a,b)=>cl((u-a)/(b-a));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, soft=t=>1-Math.pow(1-t,3);
+const env=(u,a,b,fi=.15,fo=.15)=>Math.min(soft(R(u,a,a+fi)),1-ease(R(u,b-fo,b)));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const G=650,N=1100,FX=700;
+let vw,vh,dpr,S,CX,CY,wide;
+function size(){dpr=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr;
+  wide=vw>820&&vw>vh;S=wide?Math.min(vw/1600,vh/900)*1.22:Math.min(vw/560,vh/1100);CX=wide?820-(vw/S)*.1:FX+60;CY=wide?470:450;}
+size();addEventListener('resize',()=>{size();setUnder()});
+const cam=()=>ctx.setTransform(S*dpr,0,0,S*dpr,(vw/2-CX*S)*dpr,(vh/2-CY*S)*dpr);
+
+/* ---------- shapes: every one is a single unbroken stroke ---------- */
+function resample(P){const d=[0];for(let i=1;i<P.length;i++)d.push(d[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  const L=d[d.length-1],out=[];let j=1;for(let i=0;i<N;i++){const t=i/(N-1)*L;while(j<d.length-1&&d[j]<t)j++;const f=(t-d[j-1])/((d[j]-d[j-1])||1);out.push([lerp(P[j-1][0],P[j][0],f),lerp(P[j-1][1],P[j][1],f)])}return out}
+function arc(cx,cy,r,a0,a1,n=14){const p=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n);p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return p}
+const L0=-600,L1=2200;
+const head=(x,y,r=21)=>arc(x,y+0,r,Math.PI/2,Math.PI/2+Math.PI*2,20);           // starts and ends at the chin
+function body(x,arms){ // standing figure drawn from the left foot; returns to the right foot
+  const hip=[x,G-100],neck=[x,G-172],hy=G-172-21;
+  return [[x-30,G],hip,[x+30,G],hip,neck,...arms(neck),neck,...head(x,hy),neck,hip,[x+30,G]];
+}
+const armsDown=n=>[[n[0]-36,n[1]+66],n,[n[0]+36,n[1]+66]];
+const armsUp=n=>[[n[0]-40,n[1]-58],n,[n[0]+44,n[1]-60]];
+const armsPoint=n=>[[n[0]-34,n[1]+66],n,[n[0]+70,n[1]-30]];
+const PH={w:42,h:74.5};const phX=FX+44,phY=G-238; // the phone in hand
+const armsPhone=n=>[[n[0]-34,n[1]+66],n,[phX+4,phY+PH.h-6],[phX,phY+PH.h],[phX,phY+5],...arc(phX+5,phY+5,5,Math.PI,Math.PI*1.5,4),[phX+PH.w-5,phY],...arc(phX+PH.w-5,phY+5,5,-Math.PI/2,0,4),[phX+PH.w,phY+PH.h],[phX,phY+PH.h],[phX+4,phY+PH.h-6],n];
+const ground=(...mid)=>resample([[L0,G],...mid,[L1,G]]);
+const GROUND=ground();
+const STAND=ground(...body(FX,armsDown));
+const PHONE1=ground(...body(FX,armsPhone));
+// sitting at a desk, typing on a laptop that faces us
+const LX=FX+120,LY=G-95,LW=170,LH=104;
+const DESK=ground([FX-6,G],[FX+44,G],[FX+44,G-62],[FX-4,G-62],[FX+6,G-140],[FX+72,G-102],[FX+6,G-140],...head(FX+10,G-163),[FX+6,G-140],[FX-4,G-62],[FX+44,G-62],[FX+44,G],
+  [FX+96,G],[FX+96,LY],[LX,LY],[LX,LY-LH],[LX+LW,LY-LH],[LX+LW,LY],[FX+360,LY],[FX+360,G]);
+// presenting to a room: a screen on a stand, and an audience
+const heads=(x0,n,gap)=>{const p=[];for(let i=0;i<n;i++){const x=x0+i*gap;p.push([x-17,G],...arc(x,G,17,Math.PI,Math.PI*2,8).map(q=>[q[0],q[1]-0]),[x+17,G]);const c=arc(x,G-30,11,Math.PI/2,Math.PI/2+Math.PI*2,12);p.splice(p.length-1,0,...[]);p.push([x,G-17],...c,[x,G-17],[x+17,G])}return p};
+const ROOM=ground(...body(FX-80,armsPoint),[FX+40,G],[FX+40,G-200],[FX-10,G-200],[FX-10,G-330],[FX+250,G-330],[FX+250,G-200],[FX+40,G-200],[FX+40,G],...heads(FX+330,6,58));
+const PODIUM=ground(...body(FX-40,armsUp),[FX+20,G],[FX+20,G-108],[FX+82,G-108],[FX+82,G],...heads(FX+190,7,58));
+const PLANET=(()=>{const p=[];for(let i=0;i<=90;i++){const t=i/90;p.push([lerp(L0,L1,t),G-Math.sin(t*Math.PI)*300])}return resample(p)})();
+const LOOP=(()=>{const p=[[L0,G],[phX+20,G]];for(let i=1;i<=60;i++){const t=i/60;p.push([lerp(phX+20,2000,t),G-Math.pow(t,2.2)*1200])}return resample(p)})();
+let UNDER=resample([[560,600],[1040,600]]);
+function setUnder(){const u=wide?resample([[560,600],[1040,600]]):resample([[650,580],[950,580]]);const k=KEYS.find(x=>x[1]===UNDER);UNDER=u;if(k)k[1]=u}
+/* key shapes along the scroll: [u, shape] (morph between neighbours) */
+const KEYS=[[.4,GROUND],[.8,STAND],[1.1,DESK],[2.35,DESK],[2.65,PHONE1],[4.25,PHONE1],[4.6,ROOM],[5.05,ROOM],[5.35,PHONE1],[6.4,PHONE1],[6.75,PLANET],[7.4,PLANET],[7.75,PODIUM],[8.2,PODIUM],[8.5,PHONE1],[9.55,PHONE1],[9.85,DESK],[10.25,DESK],[10.5,PHONE1],[12.05,PHONE1],[12.35,LOOP],[12.7,UNDER]];
+setUnder();
+function shapeAt(u){if(u<=KEYS[0][0])return KEYS[0][1];for(let i=0;i<KEYS.length-1;i++){const[a,A]=KEYS[i],[b,B]=KEYS[i+1];if(u<=b){const t=ease(R(u,a,b));if(A===B)return A;return A.map((p,k)=>[lerp(p[0],B[k][0],t),lerp(p[1],B[k][1],t)])}}return KEYS[KEYS.length-1][1]}
+function stroke(P,from=0,to=1){const a=Math.floor(from*(P.length-1)),b=Math.ceil(to*(P.length-1));if(b<=a)return;ctx.beginPath();ctx.moveTo(P[a][0],P[a][1]);for(let i=a+1;i<=b;i++)ctx.lineTo(P[i][0],P[i][1]);ctx.stroke()}
+/* camera: dives into the laptop, then into the phone, and back out */
+const PZ=[[2.7,4.22],[5.38,6.37],[8.53,9.52],[10.53,12.05]];
+function camAt(u){
+  const lz=env(u,1.12,2.32,.42,.32),pz=Math.max(...PZ.map(([a,b])=>env(u,a,b,.32,.3))),fz=R(u,12.3,12.7);
+  const bx=lerp(CX,800,ease(fz)),by=lerp(CY,wide?470:450,ease(fz));
+  const zl=Math.min(.6*vw/(S*LW),.55*vh/(S*LH)),zp=.8*vh/(S*PH.h);
+  const kl=ease(lz),kp=ease(pz);
+  let x=bx,y=by,z=1;
+  if(kl>0){x=lerp(bx,LX+LW/2,kl);y=lerp(by,LY-LH/2,kl);z=lerp(1,zl,Math.pow(kl,1.6))}
+  if(kp>0){x=lerp(bx,phX+PH.w/2,kp);y=lerp(by,phY+PH.h/2,kp);z=lerp(1,zp,Math.pow(kp,1.6))}
+  return {x,y,z,kl,kp};
+}
+
+/* ---------- text helpers ---------- */
+function T(s,x,y,size,o={}){const a=o.a??1;if(a<=0)return;ctx.save();ctx.globalAlpha*=a;ctx.font=`${o.w||500} ${size}px ${o.f||'"Red Hat Text"'}, Arial, sans-serif`;ctx.fillStyle=o.c||'#fff';ctx.textAlign=o.al||'left';ctx.textBaseline=o.bl||'alphabetic';ctx.fillText(s,x,y);ctx.restore()}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrap(s,maxW,size,w=500){ctx.font=`${w} ${size}px "Red Hat Text", Arial, sans-serif`;const out=[];let line='';for(const word of s.split(' ')){const t=line?line+' '+word:word;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=word}else line=t}if(line)out.push(line);return out}
+
+/* ---------- the lock screen ---------- */
+const LOCK=[[2.95,4.12,'Kingston','2025'],[5.55,6.3,'Queen’s','2025'],[8.7,9.47,'Tel Aviv','2026'],[10.72,11.47,'Toronto','Now']];
+const NOTE=[ // u, until, app, title, body, image
+ [3.02,4.12,'App Store','The Renewal Radar is live','My first app. Built with AI, shipped to the App Store.','renewal'],
+ [3.32,4.12,'LinkedIn','Your launch post','17,657 impressions · 249 reactions'],
+ [3.55,4.12,'caseai.ca','Case AI is live','An AI interviewer for case prep, built with Ben Macklin.','caseai'],
+ [3.85,4.12,'LinkedIn','Your launch post','26,970 impressions · 195 reactions'],
+ [5.6,6.3,'QVibe × Cursor','60+ students signed up','The first-ever Cursor Hackathon at Queen’s.','hackathon'],
+ [5.88,6.3,'QVibe','Queen’s Applied AI Club','Co-founded with Ben Macklin and Ray Goldberg.'],
+ [6.06,6.3,'Calendar','Cursor Café · AI Unlocked','Workshops, a café and a full conference.'],
+ [8.74,9.47,'Aleph','Summer in venture capital','Working alongside Tomer Diari, and building his media presence.'],
+ [8.92,9.47,'Birthright Israel Excel','Closing event','You spoke.','excel'],
+ [9.17,9.47,'McKinsey & Company','Your offer','Full time, Fall 2027.'],
+ [9.3,9.47,'LinkedIn','Your post','22,225 impressions'],
+ [10.77,11.47,'Startup','Employee #4','Marketing, GTM, media and hiring.'],
+ [10.92,11.47,'LinkedIn','Five posts','83,000+ impressions · 2,052 followers'],
+ [11.07,11.47,'X','@benlewandowski_','Your post on LarpGPT: 226 views'],
+ [11.2,11.47,'X','@benlewandowski_','Your post on Shopify: 367 views'],
+ [11.32,11.47,'X','@benlewandowski_','Your post on AI adoption: 393 views']
+];
+const IMG={};['renewal','caseai','hackathon','excel'].forEach(k=>{const i=new Image();i.src='/a16z/img/'+k+'.jpg';IMG[k]=i});
+// the lock screen is laid out on a 300x532 phone, then mapped into the phone in his hand
+const pX0=650,pX1=950,pY0=118,sx0=pX0+16,sx1=pX1-16,sw=sx1-sx0,BIGW=300;
+function inPhone(f){const k=PH.w/BIGW;ctx.save();ctx.translate(phX-pX0*k,phY-pY0*k);ctx.scale(k,k);f();ctx.restore()}
+function lockscreen(u){
+  const vis=Math.max(...LOCK.map(l=>env(u,l[0]-.08,l[1],.15,.12)));if(vis<=0)return;
+  inPhone(()=>{ctx.save();ctx.globalAlpha=vis;
+  ctx.beginPath();ctx.rect(pX0+3,pY0+3,BIGW-6,532-6);ctx.clip();
+  ctx.lineWidth=1.6;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(770,pY0+22);ctx.lineTo(830,pY0+22);ctx.stroke();
+  for(const[a,b,place,year]of LOCK){const o=Math.min(soft(R(u,a,a+.12)),1-soft(R(u,b-.1,b)));if(o<=0)continue;
+    T(place,800,pY0+62,15,{al:'center',c:'#9a9a9a',a:o});T(year,800,pY0+126,62,{al:'center',w:900,f:'"Red Hat Display"',a:o});}
+  const list=NOTE.filter(n=>u>=n[0]&&u<n[1]).sort((p,q)=>q[0]-p[0]);let y=pY0+152;
+  for(const n of list){const ap=soft(R(u,n[0],n[0]+.12)),out=1-soft(R(u,n[1]-.1,n[1]));const lines=wrap(n[4],sw-28,12.5);const im=n[5]&&IMG[n[5]];const iw=sw-28,ih=im&&im.complete&&im.naturalWidth?Math.min(190,iw*im.naturalHeight/im.naturalWidth):0;const h=58+lines.length*16+(ih?ih+10:0);
+    const yy=y-(1-ap)*26;if(yy>pY0+532-30)break;
+    ctx.save();ctx.globalAlpha*=ap*out;ctx.fillStyle='#111';rr(sx0,yy,sw,h,14);ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='rgba(255,255,255,.28)';ctx.stroke();
+    T(n[2],sx0+14,yy+22,11,{c:'#9a9a9a'});T('now',sx1-14,yy+22,11,{c:'#6c6c6c',al:'right'});
+    T(n[3],sx0+14,yy+42,14,{w:700});lines.forEach((l,i)=>T(l,sx0+14,yy+60+i*16,12.5,{c:'#d6d6d6'}));
+    if(ih){const iy=yy+58+lines.length*16,sc=Math.max(iw/im.naturalWidth,ih/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;ctx.save();rr(sx0+14,iy,iw,ih,8);ctx.clip();ctx.filter='grayscale(1) contrast(1.08)';const reveal=soft(R(u,n[0]+.06,n[0]+.25));ctx.globalAlpha*=reveal;ctx.drawImage(im,sx0+14+(iw-dw)/2,iy+(ih-dh)/2-(1-reveal)*10,dw,dh);ctx.restore();}
+    ctx.restore();y+=(h+10)*ap;}
+  ctx.restore();});
+}
+function compose(u){
+  const vis=env(u,11.47,12.02,.12,.1);if(vis<=0)return;inPhone(()=>{ctx.save();ctx.globalAlpha=vis;
+  T('New message',sx0,pY0+70,20,{w:700});
+  const to='a16z New Media Fellowship',n=Math.floor(to.length*R(u,11.55,11.72));
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;
+  T('To  '+to.slice(0,n)+(u<11.74&&Math.sin(u*60)>0?'|':''),sx0,pY0+112,13);ctx.beginPath();ctx.moveTo(sx0,pY0+124);ctx.lineTo(sx1,pY0+124);ctx.stroke();
+  T('Subject  Ben Lewandowski',sx0,pY0+150,13,{a:R(u,11.72,11.76)});ctx.beginPath();ctx.moveTo(sx0,pY0+162);ctx.lineTo(sx1,pY0+162);ctx.stroke();
+  ['Here’s what I’ve built so far,','and what I want to build next.'].forEach((l,i)=>T(l,sx0,pY0+194+i*20,13,{a:R(u,11.76+i*.03,11.79+i*.03),c:'#d6d6d6'}));
+  const s=soft(R(u,11.84,11.9));ctx.lineWidth=1.4;ctx.strokeStyle='#fff';rr(800-56,pY0+532-90,112,40,20);ctx.globalAlpha*=lerp(.45,1,s);if(s>.95){ctx.fillStyle='#fff';ctx.fill();T('Sent',800,pY0+532-64,15,{al:'center',w:700,c:'#000'})}else{ctx.stroke();T('Send',800,pY0+532-64,15,{al:'center',w:700})}
+  ctx.restore();});
+}
+function laptopScreen(u){
+  const vis=env(u,1.15,2.3,.15,.2);if(vis<=0)return;ctx.save();ctx.globalAlpha=vis;
+  const name='Ben Lewandowski',n=Math.floor(name.length*R(u,1.35,1.75)),cx=LX+LW/2,cy=LY-LH/2;
+  T(name.slice(0,n)+(Math.sin(u*50)>0||n<name.length?'|':''),cx,cy+2,15,{al:'center',w:900,f:'"Red Hat Display"'});
+  T('What a time to be alive.',cx,cy+20,7,{al:'center',c:'#9a9a9a',a:R(u,1.8,1.92)});ctx.restore();
+}
+function glow(u){ // the screen he is looking at lights the room a little
+  const a=Math.max(env(u,1.0,2.4,.2,.2),env(u,9.85,10.4,.2,.2))*.08;if(a<=0)return;ctx.save();const g=ctx.createRadialGradient(LX+LW/2,LY-LH/2,10,LX+LW/2,LY-LH/2,320);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(LX-400,LY-500,LW+800,800);ctx.restore();}
+function scenes(u){ // small details around the line: a spotlight, a laptop glow on the screen, the room's slide
+  const rm=env(u,4.5,5.3,.2,.2);if(rm>0){ctx.save();ctx.globalAlpha=rm;T('Cursor Hackathon',FX+120,G-282,20,{al:'center',w:700});T('Queen’s · 60+ builders',FX+120,G-254,11,{al:'center',c:'#9a9a9a'});ctx.restore()}
+  const pd=env(u,7.65,8.45,.2,.2);if(pd>0){ctx.save();ctx.globalAlpha=pd*.22;ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(FX-60,-200);ctx.lineTo(FX-20,-200);ctx.lineTo(FX+60,G);ctx.lineTo(FX-140,G);ctx.closePath();ctx.fill();ctx.restore();ctx.save();ctx.globalAlpha=pd;T('Excel closing · Tel Aviv',FX+51,G+34,12,{al:'center',c:'#9a9a9a'});ctx.restore()}
+  const dk=env(u,9.8,10.45,.15,.15);if(dk>0){ctx.save();ctx.globalAlpha=dk;T('Employee #4',LX+LW/2,LY-LH/2+4,16,{al:'center',w:900,f:'"Red Hat Display"'});ctx.restore()}
+}
+function flight(u){
+  const vis=env(u,6.7,7.45,.15,.12);if(vis<=0)return;ctx.save();ctx.globalAlpha=vis;
+  const yAt=x=>G-Math.sin((x-L0)/(L1-L0)*Math.PI)*300;const ax=wide?560:640,bx=wide?1080:1000,A=[ax,yAt(ax)],B=[bx,yAt(bx)];
+  [[A,'Barcelona'],[B,'Tel Aviv']].forEach(([p,n])=>{ctx.beginPath();ctx.arc(p[0],p[1],4,0,7);ctx.fill();T(n,p[0],p[1]+30,15,{al:'center'})});
+  const t=ease(R(u,6.85,7.3)),mx=(A[0]+B[0])/2,my=A[1]-230,pt=s=>[(1-s)*(1-s)*A[0]+2*(1-s)*s*mx+s*s*B[0],(1-s)*(1-s)*A[1]+2*(1-s)*s*my+s*s*B[1]];
+  ctx.setLineDash([3,8]);ctx.lineWidth=1.4;ctx.beginPath();for(let i=0;i<=50;i++){const p=pt(i/50*t);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.stroke();ctx.setLineDash([]);
+  const p=pt(t),q=pt(Math.min(1,t+.01));ctx.translate(p[0],p[1]);ctx.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-18,0);ctx.lineTo(18,0);ctx.moveTo(0,0);ctx.lineTo(-9,-13);ctx.moveTo(0,0);ctx.lineTo(-9,13);ctx.moveTo(-15,0);ctx.lineTo(-20,-6);ctx.moveTo(-15,0);ctx.lineTo(-20,6);ctx.stroke();
+  ctx.restore();
+}
+function finale(u){const a=soft(R(u,12.55,12.9));if(a<=0)return;
+  const fs=wide?84:46;T('What a time',800,wide?470:500,fs,{al:'center',w:900,f:'"Red Hat Display"',a});T('to be alive.',800,wide?560:552,fs,{al:'center',w:900,f:'"Red Hat Display"',a});}
+
+/* ---------- the statements, in Ben's voice ---------- */
+const SAY=[
+ [2.45,4.15,'Build in public','Every launch is also a post. I built an app and an AI interviewer, and told the internet about both.'],
+ [4.35,6.32,'Audience','Audiences start in rooms. QVibe and Cursor put 60+ students in one, building with AI.'],
+ [6.5,7.45,'Summer 2026','From exchange in Barcelona to Tel Aviv.'],
+ [7.6,9.5,'Media','At Aleph I saw how a great investor builds a voice, and helped build it. Then I spoke at the Excel closing, and said yes to McKinsey.'],
+ [9.65,11.47,'Now','Employee #4 at an AI startup, running media and GTM. Writing about Canadian tech on X every day.'],
+ [11.5,12.1,'Next','I want to learn from the people best at making the world pay attention.']
+];
+document.getElementById('story').innerHTML=[...SAY.map(s=>s[2]+': '+s[3]),...NOTE.map(n=>n[2]+': '+n[3]+'. '+n[4]),'What a time to be alive.'].map(t=>`<li>${t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</li>`).join('');
+let last='';
+function say(u){let best=null,bo=0;for(const s of SAY){const o=Math.min(soft(R(u,s[0],s[0]+.12)),1-ease(R(u,s[1]-.1,s[1])));if(o>bo){bo=o;best=s}}
+  if(best&&best[3]!==last){sayEl.children[0].textContent=best[2];sayEl.children[1].textContent=best[3];last=best[3]}
+  sayEl.style.opacity=bo;sayEl.style.translate=`0 ${(1-bo)*12}px`;}
+
+/* ---------- sound and haptics ---------- */
+const snd=document.getElementById('snd');let AC=null,master=null,on=false,pad=null;
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function initAudio(){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.0;master.connect(AC.destination);
+  // ambient pad: two soft detuned tones through a lowpass
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=520;const g=AC.createGain();g.gain.value=.05;f.connect(g);g.connect(master);
+  [110,164.8,220.5].forEach((hz,i)=>{const o=AC.createOscillator();o.type=i===2?'triangle':'sine';o.frequency.value=hz;const l=AC.createOscillator();l.frequency.value=.07+i*.03;const lg=AC.createGain();lg.gain.value=1.4;l.connect(lg);lg.connect(o.frequency);o.connect(f);o.start();l.start()});pad=g;}
+function env2(g,t,a,peak,d){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(hz,dur,vol=.18,type='sine',glide=0){if(!on)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(hz,t);if(glide)o.frequency.exponentialRampToValueAtTime(hz*glide,t+dur);env2(g,t,.006,vol,dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)}
+let noiseBuf=null;function noise(){if(noiseBuf)return noiseBuf;noiseBuf=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return noiseBuf}
+function hiss(f0,f1,dur,vol=.12,q=1.2){if(!on)return;const t=AC.currentTime,src=AC.createBufferSource();src.buffer=noise();const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=q;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.4);g.gain.linearRampToValueAtTime(0,t+dur);src.connect(bp);bp.connect(g);g.connect(master);src.start(t);src.stop(t+dur+.02)}
+const SFX={
+  key:()=>{hiss(3200,2600,.03,.07,4)},
+  note:()=>{tone(1318.5,.16,.11);setTimeout(()=>tone(1760,.22,.08),70);buzz(8)},
+  morph:()=>{hiss(260,1800,.55,.06,.8)},
+  plane:()=>{hiss(180,900,1.4,.07,.6);tone(98,1.4,.05,'sine',1.5)},
+  year:()=>{tone(523.3,.5,.06,'triangle')},
+  send:()=>{hiss(500,4200,.45,.1,1);tone(660,.25,.08,'sine',2);buzz([12,40,18])},
+  end:()=>{[130.8,196,261.6,329.6].forEach((hz,i)=>setTimeout(()=>tone(hz,2.8,.07,'sine'),i*90));buzz(25)},
+  start:()=>{tone(440,.4,.05,'sine',1.5)}
+};
+const EVENTS=[[.05,'start'],[.42,'morph'],[.82,'morph'],[1.15,'morph'],[2.38,'morph'],[2.72,'morph'],[4.28,'morph'],[5.08,'morph'],[5.4,'morph'],[6.43,'morph'],[6.85,'plane'],[7.43,'morph'],[8.23,'morph'],[8.55,'morph'],[9.58,'morph'],[10.28,'morph'],[10.55,'morph'],[11.87,'send'],[12.6,'end'],
+  ...LOCK.map(l=>[l[0]+.04,'year']),...NOTE.map(n=>[n[0]+.01,'note']),
+  ...Array.from({length:15},(_,i)=>[1.35+.4*(i+.5)/15,'key']),...Array.from({length:25},(_,i)=>[11.55+.17*(i+.5)/25,'key'])];
+let prevU=0;const lastFire={};
+function sounds(u){if(!on){prevU=u;return}
+  if(u>prevU&&u-prevU<1.2){for(const[e,k]of EVENTS){if(e>prevU&&e<=u){const now=performance.now();if(!lastFire[k]||now-lastFire[k]>(k==='key'?25:90)){SFX[k]();lastFire[k]=now}}}}
+  if(pad)pad.gain.setTargetAtTime(u>12.5?.02:.05,AC.currentTime,.4);prevU=u;}
+snd.addEventListener('click',async()=>{try{if(!AC)initAudio();if(AC.state!=='running')await AC.resume();on=!on;
+  master.gain.setTargetAtTime(on?.9:0,AC.currentTime,.15);snd.classList.toggle('on',on);snd.setAttribute('aria-pressed',on);snd.querySelector('.lbl').textContent=on?'Sound on':'Sound off';if(on){SFX.start();buzz(10)}}catch(e){snd.querySelector('.lbl').textContent='Sound unavailable'}});
+
+/* ---------- frame ---------- */
+function draw(u){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,vw,vh);
+  const c=camAt(u);ctx.setTransform(S*c.z*dpr,0,0,S*c.z*dpr,(vw/2-c.x*S*c.z)*dpr,(vh/2-c.y*S*c.z)*dpr);
+  ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=2.4/Math.pow(c.z,.92);
+  glow(u);const P=shapeAt(u);
+  if(u<.4){const g=soft(R(u,.02,.4));ctx.beginPath();ctx.arc(800,G,3,0,7);ctx.fill();stroke(P,.5-.5*g,.5+.5*g);}
+  else{const fade=1-.92*c.kp;ctx.save();ctx.globalAlpha=fade;stroke(P);ctx.restore();
+    if(c.kp>0){ctx.save();ctx.globalAlpha=c.kp;rr(phX,phY,PH.w,PH.h,5);ctx.stroke();ctx.restore();}}
+  const lw=ctx.lineWidth;laptopScreen(u);scenes(u);flight(u);lockscreen(u);compose(u);ctx.lineWidth=lw;finale(u);say(u);sounds(u);
+  sayEl.style.visibility=(!wide&&c.kp>.5)?'hidden':'visible';
+  endEl.style.opacity=soft(R(u,12.75,13.05));endEl.style.pointerEvents=u>12.8?'auto':'none';
+  hint.style.opacity=.55*(1-R(u,0,.15));
+}
+const UMAX=13.2,SMAX=13.2;
+let cur=0;
+const target=()=>{const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m*SMAX:0};
+function tick(){const t=target();cur=reduce?t:cur+(t-cur)*.075;if(Math.abs(t-cur)<.0005)cur=t;draw(cur);requestAnimationFrame(tick)}
+window.__go=u=>{const m=document.documentElement.scrollHeight-innerHeight;scrollTo(0,u/SMAX*m);cur=u};
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
