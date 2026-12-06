@@ -224,7 +224,7 @@ function say(u){let best=null,bo=0;for(const s of SAY){const o=Math.min(soft(R(u
   sayEl.style.opacity=bo;sayEl.style.translate=`0 ${(1-bo)*12}px`;}
 
 /* ---------- sound and haptics ---------- */
-const snd=document.getElementById('snd');let AC=null,master=null,verb=null,on=false,pad=null,silent=null;
+const snd=document.getElementById('snd');let AC=null,master=null,verb=null,on=false,silent=null;
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 // D major pentatonic, bright and calm
 const SCALE=[587.33,659.25,739.99,880,987.77,1174.66,1318.51,1479.98];
@@ -238,10 +238,7 @@ function initAudio(){AC=new (window.AudioContext||window.webkitAudioContext)();
   // a soft hall: generated impulse response
   const len=AC.sampleRate*2.8,ir=AC.createBuffer(2,len,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}
   const cv2=AC.createConvolver();cv2.buffer=ir;verb=AC.createGain();verb.gain.value=.42;verb.connect(cv2);cv2.connect(master);
-  // warm pad: D, A, E, F# with slow breathing
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=.3;pad=AC.createGain();pad.gain.value=0;lp.connect(pad);pad.connect(master);pad.connect(verb);
-  [146.83,220,329.63,369.99].forEach((hz,i)=>{[0,1].forEach(j=>{const o=AC.createOscillator();o.type=j?'triangle':'sine';o.frequency.value=hz*(j?1.003:1);const g=AC.createGain();g.gain.value=j?.18:.32;
-    const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=.05+i*.023;lg.gain.value=.12;l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(lp);o.start();l.start()})});}
+}
 function bell(hz,vol=.06,dur=1.4,when=0){if(!on)return;const t=AC.currentTime+when;
   [[1,1],[2.76,.22],[5.4,.06]].forEach(([m,a])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=hz*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dur/m**.5);o.connect(g);g.connect(master);g.connect(verb);o.start(t);o.stop(t+dur+.1)})}
 function swell(hz,vol=.05,dur=2,when=0,type='sine'){if(!on)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=hz;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);g.connect(verb);o.start(t);o.stop(t+dur+.1)}
@@ -253,11 +250,11 @@ function tick2(vol=.012){if(!on)return;const t=AC.currentTime,src=AC.createBuffe
 const SFX={
   start:()=>{bell(SCALE[0],.05,1.8)},
   arrive:i=>{bell(SCALE[i%SCALE.length],.045,1.6);buzz(6)},
-  move:d=>{air(cl(d,.9,2.6),.022)},
-  key:()=>tick2(),
+  move:()=>{},
+  key:()=>tick2(.008),
   note:()=>{const n=SCALE[3+((Math.random()*5)|0)];bell(n,.04,.9);buzz(8)},
   year:()=>{swell(293.66,.04,1.8,0,'triangle')},
-  plane:()=>{air(1.8,.03,180,900);swell(146.83,.03,2.2)},
+  plane:()=>{swell(293.66,.03,3);swell(440,.022,3,.4)},
   send:()=>{bell(880,.055,1.2);bell(1174.66,.05,1.6,.09);buzz([12,40,18])},
   end:()=>{[146.83,220,293.66,369.99,440,587.33].forEach((hz,i)=>swell(hz,.035,5,i*.14));bell(1174.66,.035,3,.8);buzz(25)}
 };
@@ -269,8 +266,8 @@ function sounds(u){if(!on){prevU=u;return}
   if(u>prevU&&u-prevU<1.2){for(const[e,k]of EVENTS){if(e>prevU&&e<=u){const now=performance.now();if(!lastFire[k]||now-lastFire[k]>(k==='key'?30:70)){SFX[k]();lastFire[k]=now}}}}
   prevU=u;}
 snd.addEventListener('click',()=>{try{if(!AC)initAudio();if(!silent)silent=silentLoop();on=!on;
-  if(on){silent.play().catch(()=>{});AC.resume();master.gain.setTargetAtTime(.85,AC.currentTime,.1);pad.gain.setTargetAtTime(.05,AC.currentTime,1.2);SFX.start();buzz(10)}
-  else{master.gain.setTargetAtTime(0,AC.currentTime,.12);pad.gain.setTargetAtTime(0,AC.currentTime,.3);silent.pause()}
+  if(on){silent.play().catch(()=>{});AC.resume();master.gain.setTargetAtTime(.85,AC.currentTime,.1);SFX.start();buzz(10)}
+  else{master.gain.setTargetAtTime(0,AC.currentTime,.12);silent.pause()}
   snd.classList.toggle('on',on);snd.setAttribute('aria-pressed',on);snd.querySelector('.lbl').textContent=on?'Sound on':'Sound off'}catch(e){snd.querySelector('.lbl').textContent='Sound unavailable'}});
 
 /* ---------- frame ---------- */
@@ -294,15 +291,25 @@ const dotsEl=document.getElementById('dots');
 dotsEl.innerHTML=STOPS.map((_,i)=>`<button type="button" aria-label="Scene ${i+1} of ${STOPS.length}"></button>`).join('');
 const dots=[...dotsEl.children];dots.forEach((d,i)=>d.addEventListener('click',()=>go(i)));
 function updDots(){dots.forEach((d,i)=>i===si?d.setAttribute('aria-current','step'):d.removeAttribute('aria-current'))}
-function go(i){i=Math.round(cl(i,0,STOPS.length-1));if(i===si&&!anim)return;const from=cur,to=STOPS[i],du=Math.abs(to-from);si=i;updDots();
-  if(reduce){cur=to;anim=null;SFX.arrive&&on&&SFX.arrive(si);return}
-  const dur=Math.min(2700,Math.max(950,650+du*950));anim={from,to,t0:performance.now(),dur};if(on)SFX.move(dur/1000)}
-function tick(){if(anim){const k=cl((performance.now()-anim.t0)/anim.dur);cur=lerp(anim.from,anim.to,ease(k));if(k>=1){anim=null;cur=STOPS[si];if(on)SFX.arrive(si)}}
+// moments that deserve reading time: each lock screen, each notification, each line being typed
+const BEATS=[...LOCK.map(l=>l[0]+.02),...NOTE.map(n=>n[0]),1.35,11.55,11.86,6.85,12.55].sort((a,b)=>a-b);
+const PER_U=3000,READ=2100;
+function plan(from,to){const fwd=to>from,lo=Math.min(from,to),hi=Math.max(from,to);
+  const pts=[lo,...BEATS.filter(e=>e>lo+.015&&e<hi-.015),hi],T=[0];
+  for(let i=1;i<pts.length;i++){const d=pts[i]-pts[i-1];let t=d*PER_U;if(i>1)t=Math.max(t,READ);T.push(T[i-1]+t)}
+  let tot=T[T.length-1];if(!fwd){const k=Math.max(1100,tot/4)/tot;for(let i=0;i<T.length;i++)T[i]*=k;tot*=k}
+  return{pts:fwd?pts:pts.slice().reverse(),T:fwd?T:T.map(t=>tot-t).reverse(),tot}}
+// gentle start and stop, steady in the middle
+const trap=(k,a=.1)=>k<a?k*k/(2*a*(1-a)):k>1-a?1-(1-k)*(1-k)/(2*a*(1-a)):(k-a/2)/(1-a);
+function go(i){i=Math.round(cl(i,0,STOPS.length-1));if(i===si&&!anim)return;const from=cur,to=STOPS[i];si=i;updDots();
+  if(reduce){cur=to;anim=null;on&&SFX.arrive(si);return}
+  const pl=plan(from,to);anim={from,to,t0:performance.now(),dur:pl.tot,pl}}
+function tick(){if(anim){const k=cl((performance.now()-anim.t0)/anim.dur),t=trap(k)*anim.dur,{pts,T}=anim.pl;let j=1;while(j<T.length-1&&T[j]<t)j++;cur=lerp(pts[j-1],pts[j],cl((t-T[j-1])/((T[j]-T[j-1])||1)));if(k>=1){anim=null;cur=STOPS[si];if(on)SFX.arrive(si)}}
   draw(cur);requestAnimationFrame(tick)}
 // wheel and trackpad: one gesture, one scene
 let lastWheel=0,needGap=false,acc=0;
 addEventListener('wheel',e=>{e.preventDefault();const n=performance.now(),gap=n-lastWheel;lastWheel=n;
-  if(anim&&n-anim.t0<anim.dur*.8)return;if(needGap&&gap<170)return;needGap=false;acc+=e.deltaY;
+  if(anim&&n-anim.t0<anim.dur*.94)return;if(needGap&&gap<170)return;needGap=false;acc+=e.deltaY;
   if(Math.abs(acc)>22){go(si+Math.sign(acc));acc=0;needGap=true}},{passive:false});
 // touch: swipe up or down, or tap to go on
 let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
@@ -314,7 +321,7 @@ addEventListener('keydown',e=>{const k=e.key;if((k===' '||k==='Enter')&&e.target
   else if(['ArrowUp','PageUp','ArrowLeft'].includes(k)){e.preventDefault();go(si-1)}
   else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(STOPS.length-1)}});
 updDots();
-window.__go=u=>{cur=u;anim=null};
+window.__go=u=>{cur=u;anim=null;let b=0;STOPS.forEach((x,i)=>{if(Math.abs(x-u)<Math.abs(STOPS[b]-u))b=i});si=b;updDots()};
 requestAnimationFrame(tick);
 }
 </script>
