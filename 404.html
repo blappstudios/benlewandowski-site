@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lost · Ben Lewandowski</title>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@900&family=Red+Hat+Text:wght@500&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff}
+body{display:grid;place-items:center;font:500 16px/1.5 "Red Hat Text",system-ui,sans-serif;text-align:center;padding:24px}
+svg{width:min(640px,90vw);height:auto;display:block;margin:0 auto 30px}
+h1{font:900 clamp(36px,6vw,72px)/1 "Red Hat Display",Arial,sans-serif;margin:0 0 12px;letter-spacing:-.02em}
+p{color:#9a9a9a;margin:0 0 24px}
+a{color:#fff;text-underline-offset:5px}
+#l{stroke-dasharray:2200;stroke-dashoffset:2200;animation:d 3.4s ease forwards}
+@keyframes d{to{stroke-dashoffset:0}}
+#q{opacity:0;animation:f .6s 3s forwards}@keyframes f{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#l{animation:none;stroke-dashoffset:0}#q{opacity:1;animation:none}}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 640 200" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path id="l" d="M0 170 H120 C160 170 150 90 200 90 S250 160 290 120 S300 40 350 60 S420 160 380 150 S330 90 400 80 S470 130 480 170 H520 M520 170 V110 M520 120 L500 145 M520 120 L540 140 M520 170 L506 196 M520 170 L534 196"/>
+  <g id="q"><circle cx="520" cy="94" r="14"/><text x="546" y="70" fill="#fff" stroke="none" font-family="Red Hat Display" font-weight="900" font-size="34">?</text></g>
+</svg>
+<h1>This page doesn't exist.</h1>
+<p>The line went looking for it and got lost.</p>
+<a href="/">Take the line home</a>
+</main>
+</body>
+</html>
