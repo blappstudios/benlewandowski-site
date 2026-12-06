@@ -59,7 +59,7 @@ header>*{pointer-events:auto}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
 .tags span{border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:14px}
 #globe{width:100%;aspect-ratio:1;max-width:420px;display:block;margin:10px auto 6px;cursor:grab;touch-action:none}
-.places li{padding:6px 0;color:#ddd}.places{padding-left:20px}
+.ctry{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.ctry button{border:1px solid var(--line);background:none;border-radius:16px;padding:6px 12px;font-size:14px;cursor:pointer}.ctry button span{color:var(--dim);margin-left:6px}.ctry button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}.ctry button[aria-pressed=true] span{color:#555}.ctry button:hover{border-color:#fff}
 .play{width:100%;max-width:420px;display:block;margin:6px 0 10px}
 
 /* ask ben */
@@ -162,6 +162,10 @@ header>*{pointer-events:auto}
     <ol class="steps"><li>Saw the pain recruiting for consulting</li><li>Built it with Ben Macklin <span class="todo">(stack and timeline to add)</span></li><li>Launched to business students on LinkedIn</li></ol>
   </div>
   <div class="item">
+    <h3>QBarLive</h3><div class="meta">Acquired · Queen's</div>
+    <p>A live link that shows the line-ups at bars around Queen's, so you know before you walk over. I didn't build it. I acquired it. <span class="todo">(Link, how the deal happened, and usage to add)</span></p>
+  </div>
+  <div class="item">
     <h3>The QCIB website</h3><div class="meta">Co-Chair</div>
     <p>I co-chair QCIB and built its website. <span class="todo">(Link and story to add)</span></p>
   </div>
@@ -194,11 +198,12 @@ header>*{pointer-events:auto}
 </template>
 
 <template id="t-places">
-  <span class="kicker">The globe</span><h2 id="pTitle">18 countries</h2>
-  <p class="lede">Drag the globe. The line traces where I've lived and worked.</p>
-  <canvas id="globe" aria-label="Globe showing Toronto, Kingston, Barcelona and Tel Aviv"></canvas>
-  <ul class="places"><li><b>Toronto</b>, home</li><li><b>Kingston</b>, Queen's</li><li><b>Barcelona</b>, exchange at UAB</li><li><b>Tel Aviv</b>, Aleph and Birthright Excel</li></ul>
-  <p class="todo">14 more countries to pin.</p>
+  <span class="kicker">The globe</span><h2 id="pTitle">28 countries</h2>
+  <p class="lede">88 cities and counting. Drag the globe, or pick a country.</p>
+  <canvas id="globe" aria-label="Globe with every city Ben has visited"></canvas>
+  <p class="meta" id="gNow">The dotted line: Toronto → Kingston → Barcelona → Tel Aviv.</p>
+  <div class="ctry" id="ctry"></div>
+  <div class="item"><h3>Next</h3><p>Germany (Munich, Frankfurt, Berlin), San Sebastián, and the Nordics. They're the hollow dots.</p></div>
 </template>
 
 <template id="t-off">
@@ -260,7 +265,7 @@ const OBJ=[
  {id:'into',label:"What I'm into",sub:'The bookshelf',hit:[390,390,170,312],shapes:()=>{const s=[rect(400,400,150,300),[[400,475],[550,475]],[[400,550],[550,550]],[[400,625],[550,625]]];
    const books=[[410,6,62],[420,6,55],[430,6,66],[446,6,48],[470,6,60],[482,6,52],[415,1,58],[428,1,64],[440,1,50],[458,1,61],[500,1,55],[512,1,62],[412,2,60],[425,2,48],[437,2,56],[470,2,63],[482,2,60],[494,2,52]];
    for(const[x,row,h]of books){const base=row===6?475:row===1?550:625;s.push([[x,base],[x,base-h+ (x%3)*2]])}s.push([[520,475],[540,420]]);s.push([[515,700],[515,650],[540,650],[540,700]]);return s}},
- {id:'places',label:'18 countries',sub:'The globe',hit:[562,530,92,172],shapes:()=>[arc(606,585,32,32),arc(606,585,12,32,0,Math.PI*2,40),[[574,585],[638,585]],arc(606,585,40,40,Math.PI*.15,Math.PI*.85,20),[[606,625],[606,700]],[[582,700],[630,700]]]},
+ {id:'places',label:'28 countries',sub:'The globe',hit:[562,530,92,172],shapes:()=>[arc(606,585,32,32),arc(606,585,12,32,0,Math.PI*2,40),[[574,585],[638,585]],arc(606,585,40,40,Math.PI*.15,Math.PI*.85,20),[[606,625],[606,700]],[[582,700],[630,700]]]},
  {id:'built',label:"Things I've built",sub:'The laptop',hit:[858,468,214,118],shapes:()=>[rect(890,482,150,94),rect(896,488,138,82),[[868,580],[1062,580]]]},
  {id:'now',label:'Now',sub:'The notebook',hit:[790,548,72,34],shapes:()=>[[[798,579],[808,566],[856,566],[846,579],[798,579]],[[812,572],[842,572]]]},
  {id:'media',label:'Media',sub:'The phone',hit:[1084,500,48,82],shapes:()=>[rect(1096,518,24,46),[[1104,559],[1112,559]],[[1090,580],[1126,580]],[[1092,564],[1092,580]],[[1124,564],[1124,580]]]},
@@ -372,7 +377,7 @@ document.getElementById('close').onclick=closePanel;document.getElementById('hom
 
 /* ---------- index ---------- */
 const idx=document.getElementById('index'),idxBtn=document.getElementById('idxBtn');
-const ROOMS=[['built',"Things I've built",'laptop'],['media','Media','phone'],['rooms','Rooms','microphone'],['places','18 countries','globe'],['off','Off the clock','football'],['into',"What I'm into",'bookshelf'],['now','Now','notebook']];
+const ROOMS=[['built',"Things I've built",'laptop'],['media','Media','phone'],['rooms','Rooms','microphone'],['places','28 countries','globe'],['off','Off the clock','football'],['into',"What I'm into",'bookshelf'],['now','Now','notebook']];
 idx.innerHTML=ROOMS.map(([id,l,o])=>`<button type="button" data-id="${id}">${l}<span>${o}</span></button>`).join('')+`<button type="button" data-a16z="1">The a16z story<span>/a16z</span></button>`;
 idx.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a16z){location.href='/a16z';return}open(b.dataset.id)});
 idxBtn.onclick=()=>{const on=!idx.classList.contains('on');idx.classList.toggle('on',on);idxBtn.setAttribute('aria-expanded',on)};
@@ -380,22 +385,55 @@ function closeIndex(){idx.classList.remove('on');idxBtn.setAttribute('aria-expan
 document.getElementById('srIndex').innerHTML=ROOMS.map(r=>`<li>${r[1]}</li>`).join('');
 
 /* ---------- globe ---------- */
-function initGlobe(){const g=document.getElementById('globe');if(!g)return;const c=g.getContext('2d');let rot=40,tilt=.55,drag=null,raf;
-  const CITIES=[['Toronto',43.65,-79.38],['Kingston',44.23,-76.49],['Barcelona',41.39,2.17],['Tel Aviv',32.08,34.78]];
+const WORLD=[
+ ['Canada',[['Toronto',43.65,-79.38],['Kingston',44.23,-76.49],['Sudbury',46.49,-80.99],['Montreal',45.5,-73.57],['Vancouver',49.28,-123.12],['Niagara',43.09,-79.08],['Hamilton',43.26,-79.87],['Whistler',50.12,-122.95]]],
+ ['USA',[['Buffalo',42.89,-78.88],['Detroit',42.33,-83.05],['Philadelphia',39.95,-75.17],['New York',40.71,-74.01],['Jersey',40.73,-74.17],['Miami',25.76,-80.19],['Fort Lauderdale',26.12,-80.14],['Los Angeles',34.05,-118.24],['San Diego',32.72,-117.16],['Las Vegas',36.17,-115.14],['Atlanta',33.75,-84.39],['Tampa',27.95,-82.46],['Baltimore',39.29,-76.61]]],
+ ['Aruba',[['Aruba',12.52,-70.03]]],['Turks and Caicos',[['Turks and Caicos',21.77,-72.27]]],['Jamaica',[['Jamaica',18.11,-77.3]]],['Dominican Republic',[['Dominican Republic',18.58,-68.4]]],
+ ['Costa Rica',[['Tamarindo',10.3,-85.84],['The jungle',10.46,-84.7]]],
+ ['Greece',[['Athens',37.98,23.73],['Ios',36.73,25.28],['Mykonos',37.45,25.33],['Corfu',39.62,19.92]]],
+ ['Israel',[['Tel Aviv',32.08,34.78],['Jerusalem',31.77,35.21],['Eilat',29.56,34.95],['Dead Sea',31.5,35.5],['Haifa',32.79,34.99],["Be'er Sheva",31.25,34.79],['Gaza Envelope',31.4,34.47]]],
+ ['Ethiopia',[['Addis Ababa',9.03,38.74]]],
+ ['Spain',[['Barcelona',41.39,2.17],['Girona',41.98,2.82],['Blanes',41.67,2.79],['Gran Canaria',27.92,-15.55],['Valencia',39.47,-0.38],['Málaga',36.72,-4.42],['Madrid',40.42,-3.7],['Maspalomas',27.76,-15.59]]],
+ ['Czech Republic',[['Prague',50.08,14.44]]],['Austria',[['Vienna',48.21,16.37]]],['Hungary',[['Budapest',47.5,19.04]]],
+ ['Italy',[['Milan',45.46,9.19],['Bologna',44.49,11.34],['Florence',43.77,11.26],['Riccione',44,12.66],['Rome',41.9,12.5],['Pisa',43.72,10.4],['Pompeii',40.75,14.49],['Naples',40.85,14.27],['Rimini',44.06,12.57]]],
+ ['England',[['London',51.51,-0.13],['Leeds',53.8,-1.55]]],['Scotland',[['Glasgow',55.86,-4.25]]],['Ireland',[['Dublin',53.35,-6.26]]],['Luxembourg',[['Luxembourg City',49.61,6.13]]],['France',[['Paris',48.86,2.35]]],
+ ['Portugal',[['Lisbon',38.72,-9.14],['Albufeira',37.09,-8.25],['Lagos',37.1,-8.67]]],
+ ['Belgium',[['Bruges',51.21,3.22],['Brussels',50.85,4.35],['Leuven',50.88,4.7],['Ghent',51.05,3.72]]],
+ ['Morocco',[['Marrakesh',31.63,-7.99],['Ouarzazate',30.92,-6.89],['Aït Benhaddou',31.05,-7.13],['Sahara',31.1,-4.01]]],
+ ['Albania',[['Tirana',41.33,19.82],['Ksamil',39.77,20],['Durrës',41.32,19.45],['Sarandë',39.87,20]]],
+ ['Croatia',[['Dubrovnik',42.65,18.09],['Split',43.51,16.44],['Hvar',43.17,16.44]]],
+ ['Switzerland',[['Zurich',47.38,8.54]]],['San Marino',[['San Marino',43.94,12.45]]],['Netherlands',[['Amsterdam',52.37,4.9]]]
+];
+const NEXT=[['Munich',48.14,11.58],['Frankfurt',50.11,8.68],['Berlin',52.52,13.4],['San Sebastián',43.32,-1.98],['Stockholm',59.33,18.07],['Copenhagen',55.68,12.57],['Oslo',59.91,10.75]];
+const ROUTE=[['Toronto',43.65,-79.38],['Kingston',44.23,-76.49],['Barcelona',41.39,2.17],['Tel Aviv',32.08,34.78]];
+function initGlobe(){const g=document.getElementById('globe');if(!g)return;const c=g.getContext('2d');let rot=40,tilt=.6,tr=null,drag=null,sel=null,zf=1,selZ=1;
+  const box=document.getElementById('ctry'),gNow=document.getElementById('gNow');
+  box.innerHTML=WORLD.map(([n,cs],i)=>`<button type="button" aria-pressed="false" data-i="${i}">${n}<span>${cs.length}</span></button>`).join('');
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;sel=sel===i?null:i;
+    box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.i===sel));
+    if(sel==null){gNow.textContent='The dotted line: Toronto → Kingston → Barcelona → Tel Aviv.';tr=null;return}
+    const cs=WORLD[sel][1],la=cs.reduce((a,c)=>a+c[1],0)/cs.length,lo=cs.reduce((a,c)=>a+c[2],0)/cs.length;
+    const sp=Math.max(...cs.map(c=>Math.hypot(c[1]-la,(c[2]-lo)*Math.cos(la*Math.PI/180))),1.5)*Math.PI/180;selZ=cl(.55/sp,1.6,7);tr={rot:-lo,tilt:cl(la*Math.PI/180,-1.2,1.2)};gNow.textContent=WORLD[sel][0]+': '+cs.map(c=>c[0]).join(', ')};
   const fit=()=>{const r=g.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);g.width=r.width*d;g.height=r.width*d;c.setTransform(d,0,0,d,0,0);return r.width};
-  let W=fit();
-  const proj=(lat,lon)=>{const la=lat*Math.PI/180,lo=(lon+rot)*Math.PI/180;let x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),zz=Math.cos(la)*Math.cos(lo);
-    const y2=y*Math.cos(tilt)-zz*Math.sin(tilt),z2=y*Math.sin(tilt)+zz*Math.cos(tilt);return[W/2+x*W*.42,W/2-y2*W*.42,z2]};
-  function frame(){if(!document.body.contains(g))return;c.clearRect(0,0,W,W);c.strokeStyle='#fff';c.fillStyle='#fff';c.lineWidth=1.6;
-    c.beginPath();c.arc(W/2,W/2,W*.42,0,7);c.stroke();c.lineWidth=.7;c.globalAlpha=.35;
-    for(let lat=-60;lat<=60;lat+=30){c.beginPath();let pen=false;for(let lon=-180;lon<=180;lon+=4){const[x,y,z]=proj(lat,lon);if(z>0){pen?c.lineTo(x,y):c.moveTo(x,y);pen=true}else pen=false}c.stroke()}
-    for(let lon=-180;lon<180;lon+=30){c.beginPath();let pen=false;for(let lat=-90;lat<=90;lat+=4){const[x,y,z]=proj(lat,lon);if(z>0){pen?c.lineTo(x,y):c.moveTo(x,y);pen=true}else pen=false}c.stroke()}
-    c.globalAlpha=1;c.lineWidth=1.6;
-    // the route, as great-circle-ish arcs between cities
-    for(let k=0;k<CITIES.length-1;k++){const a=CITIES[k],b=CITIES[k+1];c.beginPath();let pen=false;for(let i=0;i<=40;i++){const t=i/40,lat=lerp(a[1],b[1],t)+Math.sin(t*Math.PI)*8,lon=lerp(a[2],b[2],t);const[x,y,z]=proj(lat,lon);if(z>0){pen?c.lineTo(x,y):c.moveTo(x,y);pen=true}else pen=false}c.setLineDash([3,5]);c.stroke();c.setLineDash([])}
-    for(const[n,la,lo]of CITIES){const[x,y,z]=proj(la,lo);if(z<=0)continue;c.beginPath();c.arc(x,y,4,0,7);c.fill();c.font='500 13px "Red Hat Text",sans-serif';c.fillText(n,x+8,n==='Kingston'?y+16:y-6)}
-    if(!drag&&!reduce)rot+=.12;raf=requestAnimationFrame(frame)}
-  g.onpointerdown=e=>{drag=[e.clientX,e.clientY,rot,tilt];g.setPointerCapture(e.pointerId);g.style.cursor='grabbing'};
+  let W=fit();const R0=()=>W*.44,R=()=>W*.44*zf;
+  const proj=(lat,lon)=>{const la=lat*Math.PI/180,lo=(lon+rot)*Math.PI/180;const x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),zz=Math.cos(la)*Math.cos(lo);
+    const y2=y*Math.cos(tilt)-zz*Math.sin(tilt),z2=y*Math.sin(tilt)+zz*Math.cos(tilt);return[W/2+x*R(),W/2-y2*R(),z2]};
+  const line=(pts)=>{c.beginPath();let pen=false;for(const[la,lo]of pts){const[x,y,z]=proj(la,lo);if(z>0){pen?c.lineTo(x,y):c.moveTo(x,y);pen=true}else pen=false}c.stroke()};
+  function frame(){if(!document.body.contains(g))return;
+    if(tr){let d=((tr.rot-rot)%360+540)%360-180;rot+=d*.08;tilt+=(tr.tilt-tilt)*.08}else if(!drag&&!reduce)rot+=.1;zf+=((sel==null?1:selZ)-zf)*.08;
+    c.clearRect(0,0,W,W);c.strokeStyle='#fff';c.fillStyle='#fff';c.lineWidth=1.6;c.beginPath();c.arc(W/2,W/2,R0(),0,7);c.stroke();c.save();c.beginPath();c.arc(W/2,W/2,R0()-1,0,7);c.clip();
+    c.lineWidth=.6;c.globalAlpha=.28;
+    for(let lat=-60;lat<=60;lat+=30){const p=[];for(let lon=-180;lon<=180;lon+=4)p.push([lat,lon]);line(p)}
+    for(let lon=-180;lon<180;lon+=30){const p=[];for(let lat=-90;lat<=90;lat+=4)p.push([lat,lon]);line(p)}
+    c.globalAlpha=sel==null?1:.3;c.lineWidth=1.4;c.setLineDash([3,5]);
+    for(let k=0;k<ROUTE.length-1;k++){const a=ROUTE[k],b=ROUTE[k+1],p=[];const far=Math.abs(a[2]-b[2])>20;for(let i=0;i<=40;i++){const t=i/40;p.push([lerp(a[1],b[1],t)+(far?Math.sin(t*Math.PI)*10:0),lerp(a[2],b[2],t)])}line(p)}
+    c.setLineDash([]);
+    WORLD.forEach(([n,cs],i)=>{const on=sel===i;for(const[cn,la,lo]of cs){const[x,y,z]=proj(la,lo);if(z<=0)continue;c.globalAlpha=sel==null?.9:on?1:.25;c.beginPath();c.arc(x,y,on?3.6:2.4,0,7);c.fill();
+      if(on){c.font='500 12px "Red Hat Text",sans-serif';c.globalAlpha=1;c.fillText(cn,x+6,y-5)}}});
+    c.globalAlpha=sel==null?.8:.25;c.lineWidth=1.2;for(const[n,la,lo]of NEXT){const[x,y,z]=proj(la,lo);if(z<=0)continue;c.beginPath();c.arc(x,y,3,0,7);c.stroke()}
+    if(sel==null){c.globalAlpha=1;c.font='500 12px "Red Hat Text",sans-serif';for(const[n,la,lo]of ROUTE){const[x,y,z]=proj(la,lo);if(z>0&&n!=='Kingston')c.fillText(n,x+6,y-6)}}
+    c.restore();c.globalAlpha=1;requestAnimationFrame(frame)}
+  g.onpointerdown=e=>{drag=[e.clientX,e.clientY,rot,tilt];tr=null;g.setPointerCapture(e.pointerId);g.style.cursor='grabbing'};
   g.onpointermove=e=>{if(!drag)return;rot=drag[2]+(e.clientX-drag[0])*.4;tilt=cl(drag[3]+(e.clientY-drag[1])*.005,-1.2,1.2)};
   g.onpointerup=()=>{drag=null;g.style.cursor='grab'};frame()}
 
@@ -404,11 +442,12 @@ const KB=[
  [['who','about','yourself','ben','intro'],"I'm Ben Lewandowski. I'm a Commerce student at Queen's, from Toronto. I build things with AI and tell people about them: an App Store app, an AI case interviewer, and rooms full of students building with Cursor."],
  [['ai','start','started','into','begin','how'],"I came to Queen's for kinesiology. Then I fell in love with AI, started building websites, joined clubs, and transferred into Commerce. Building with AI turned into everything else."],
  [['case','caseai','interview','consulting'],"Case AI is an AI interviewer for consulting case prep, built with Ben Macklin. You practice a case out loud, any time. The launch post reached about 27,000 people."],
+ [['qbarlive','qbar','bar','bars','line','lines','acquired','acquisition'],"QBarLive is a live link that shows the line-ups at bars around Queen's. I didn't build it, I acquired it."],
  [['renewal','radar','app','store','ios','first'],"The Renewal Radar is my first app. I built it with AI and shipped it to the App Store. The launch post got 17,657 impressions."],
  [['qvibe','hackathon','cursor','club','event','events','cafe','unlocked'],"I co-founded QVibe, the Queen's Applied AI Club, with Ben Macklin and Ray Goldberg. We ran the first Cursor Hackathon at Queen's (60+ students), Cursor Café, and the AI Unlocked conference. I've also worked on growth for Cursor since 2025."],
  [['mckinsey','consultant','analyst','job','career'],"I'm joining McKinsey as a full-time Business Analyst in Fall 2027."],
  [['aleph','israel','vc','venture','tel','aviv','tomer','excel','birthright'],"In summer 2026 I worked at Aleph in Tel Aviv, alongside Tomer Diari, and helped build his media presence. I also gave the closing speech at the Birthright Israel Excel program."],
- [['barcelona','exchange','travel','countries','country','uab'],"I did an exchange at UAB in Barcelona and I've been to 18 countries. Click the globe in the room."],
+ [['barcelona','exchange','travel','countries','country','uab'],"28 countries and 88 cities so far, including an exchange at UAB in Barcelona and a summer in Tel Aviv. Next up: Germany, San Sebastián and the Nordics. Click the globe in the room."],
  [['a16z','fellowship','media','new','nmf'],"I applied to the a16z New Media Fellowship because I want to learn from the people best at making the world pay attention. You can see the story I sent at /a16z."],
  [['now','working','startup','job','current','currently','employee'],"Right now I'm employee #4 at an AI startup, running marketing, GTM, media and hiring, while finishing Commerce at Queen's."],
  [['football','flag','soccer','sport','sports','coach','camp'],"Before AI it was soccer, camp and coaching flag football. Click the football in the room for a play."],
@@ -435,10 +474,11 @@ document.getElementById('chatF').onsubmit=e=>{e.preventDefault();const i=documen
 const term=document.getElementById('term'),tout=document.getElementById('tout'),tin=document.getElementById('termI');
 const out=s=>{tout.textContent+=s+'\n';tout.scrollTop=tout.scrollHeight};
 const CMD={
- help:()=>'commands: whoami, ls, ls projects, ls graveyard, cat now, open <room>, weather, ask <question>, sudo hire ben, clear, exit',
+ help:()=>'commands: whoami, ls, ls projects, ls countries, ls graveyard, cat now, open <room>, weather, ask <question>, sudo hire ben, clear, exit',
  whoami:()=>'ben lewandowski. commerce at queen\'s. builds with ai. tells people.',
  ls:()=>'projects/  graveyard/  rooms/  now.txt  a16z.html',
- 'ls projects':()=>'renewal-radar/   (ios, app store)\ncase-ai/         (caseai.ca)\nqcib-site/       (web)\nthis-site/       (you are here)',
+ 'ls projects':()=>'renewal-radar/   (ios, app store)\ncase-ai/         (caseai.ca)\nqbarlive/        (acquired)\nqcib-site/       (web)\nthis-site/       (you are here)',
+ 'ls countries':()=>WORLD.map(w=>w[0].toLowerCase().replace(/ /g,'-')+'/').join('  ')+'\n\n28 countries · 88 cities · next: germany, san-sebastián, the nordics',
  'ls graveyard':()=>'nothing buried yet.\nben is still deciding which ideas to admit to.',
  'cat now':()=>'employee #4 at an ai startup · growth at cursor · queen\'s commerce · incoming mckinsey ba, fall 2027',
  'cat now.txt':()=>CMD['cat now'](),
