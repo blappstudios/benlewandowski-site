@@ -2,443 +2,242 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Ben Lewandowski</title>
-<meta name="description" content="A room drawn in one line. Click anything.">
+<meta name="description" content="Ben Lewandowski. Click the laptop.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;500;700&family=Red+Hat+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
-/* IDEA: a room drawn in one white line; every object in it is a door into part of Ben's life.
-   COLOUR and TYPE: black and white only. Red Hat Display for names, Red Hat Text for reading, Red Hat Mono for the terminal. */
-:root{--bg:#000;--ink:#fff;--mute:#9a9a9a;--dim:#5e5e5e;--line:rgba(255,255,255,.18);--panel:#0a0a0a}
+/* IDEA: one quiet room in one white line. The laptop is the door: zoom in and it becomes a working desktop.
+   COLOUR: black and white only. The one warm thing is the paper-coloured About page.
+   TYPE: Red Hat Display and Text for the system, Newsreader for the About page, Red Hat Mono for the terminal. */
+:root{--mute:#9a9a9a;--dim:#5e5e5e;--line:rgba(255,255,255,.14)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
-body{font:400 17px/1.55 "Red Hat Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden}
+body{font:400 16px/1.5 "Red Hat Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
-a{color:var(--ink);text-underline-offset:4px}
-#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
-.hot{position:fixed;background:transparent;border:0;padding:0;cursor:pointer;z-index:2;border-radius:10px}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.hot{position:fixed;background:none;border:0;padding:0;cursor:pointer;z-index:2;border-radius:10px}
 .hot:focus-visible{outline:1px dashed rgba(255,255,255,.6);outline-offset:4px}
-header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 24px;z-index:6;pointer-events:none}
-header>*{pointer-events:auto}
-.name{font:900 15px/1 "Red Hat Display",sans-serif;letter-spacing:.02em;text-transform:uppercase;background:none;border:0;cursor:pointer;padding:12px 0}
-.chip{min-height:42px;padding:0 16px;border:1px solid rgba(255,255,255,.3);border-radius:21px;background:rgba(0,0,0,.55);cursor:pointer;font-weight:500;font-size:14px;transition:border-color .2s}
-.chip:hover{border-color:#fff}
-.chip:focus-visible{outline:1px solid #fff;outline-offset:3px}
-#hint{position:fixed;left:0;right:0;bottom:22px;text-align:center;color:var(--mute);font-size:14px;z-index:3;pointer-events:none;transition:opacity .6s;padding:0 20px}
-#hint kbd{font:500 13px "Red Hat Mono",monospace;border:1px solid var(--dim);border-radius:5px;padding:1px 6px;color:#fff}
-#index{position:fixed;top:70px;right:24px;z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px;display:none;min-width:250px}
-#index.on{display:block}
-#index button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;padding:11px 12px;border-radius:10px;cursor:pointer;font-size:15px}
-#index button span{color:var(--dim);font-size:13px}
-#index button:hover,#index button:focus-visible{background:#151515;outline:none}
-
-/* panel */
-#panel{position:fixed;top:0;right:0;bottom:0;width:min(560px,46vw);background:var(--panel);border-left:1px solid var(--line);z-index:8;transform:translateX(102%);transition:transform .55s cubic-bezier(.2,.8,.2,1);overflow-y:auto;overscroll-behavior:contain}
-#panel.on{transform:none}
-#panel .in{padding:84px 44px 70px}
-#close{position:sticky;top:0;float:right;margin:18px 18px 0 0;z-index:2}
-.kicker{display:block;color:var(--mute);font-size:14px;margin-bottom:10px}
-#panel h2{font:900 clamp(34px,3.4vw,52px)/1 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin:0 0 18px}
-#panel h3{font:700 22px/1.2 "Red Hat Display",sans-serif;margin:0 0 6px}
-#panel p{margin:0 0 14px}
-.lede{font-size:19px;color:#e6e6e6}
-.item{border-top:1px solid var(--line);padding:26px 0}
-.item:first-of-type{margin-top:22px}
-.meta{color:var(--mute);font-size:14px;margin-bottom:10px}
-.stat{display:inline-block;margin:4px 18px 10px 0}
-.stat b{display:block;font:900 30px/1 "Red Hat Display",sans-serif}
-.stat span{color:var(--mute);font-size:13px}
-.shot{width:100%;max-height:300px;object-fit:cover;object-position:top;border-radius:12px;filter:grayscale(1) contrast(1.05);display:block;margin:10px 0 14px;border:1px solid var(--line)}
-.steps{list-style:none;padding:0;margin:12px 0 0;counter-reset:s}
-.steps li{counter-increment:s;padding:8px 0 8px 38px;position:relative;color:#ddd}
-.steps li::before{content:counter(s);position:absolute;left:0;top:8px;width:24px;height:24px;border:1px solid var(--dim);border-radius:50%;font-size:12px;display:grid;place-items:center;color:#fff}
-.todo{color:var(--dim);font-style:italic}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
-.tags span{border:1px solid var(--line);border-radius:16px;padding:4px 12px;font-size:14px}
-#globe{width:100%;aspect-ratio:1;max-width:420px;display:block;margin:10px auto 6px;cursor:grab;touch-action:none}
-.ctry{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.ctry button{border:1px solid var(--line);background:none;border-radius:16px;padding:6px 12px;font-size:14px;cursor:pointer}.ctry button span{color:var(--dim);margin-left:6px}.ctry button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}.ctry button[aria-pressed=true] span{color:#555}.ctry button:hover{border-color:#fff}
-.play{width:100%;max-width:420px;display:block;margin:6px 0 10px}
-
-/* ask ben */
-#ask{position:fixed;left:24px;bottom:20px;z-index:6}
-#chat{position:fixed;left:24px;bottom:76px;width:min(400px,calc(100vw - 48px));height:min(520px,62vh);background:var(--panel);border:1px solid var(--line);border-radius:18px;z-index:9;display:none;flex-direction:column;overflow:hidden}
-#chat.on{display:flex}
-#chat .top{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
-#chat .top b{font:700 16px "Red Hat Display",sans-serif}
-#chat .top small{display:block;color:var(--mute);font-size:12px}
-#log{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:88%;padding:10px 14px;border-radius:14px;font-size:15px;line-height:1.45}
-.me{align-self:flex-end;background:#fff;color:#000;border-bottom-right-radius:4px}
-.ben{align-self:flex-start;background:#161616;border-bottom-left-radius:4px}
-.sugg{display:flex;flex-wrap:wrap;gap:6px}
-.sugg button{border:1px solid var(--line);background:none;border-radius:14px;padding:6px 11px;font-size:13px;cursor:pointer}
-.sugg button:hover{border-color:#fff}
-#chat form{display:flex;border-top:1px solid var(--line)}
-#chat input{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:15px;padding:14px 18px;outline:none}
-#chat form button{background:none;border:0;padding:0 18px;cursor:pointer;font-weight:700}
-
-/* terminal */
-#term{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,92vw);height:min(440px,70vh);background:#050505;border:1px solid rgba(255,255,255,.3);border-radius:12px;z-index:12;display:none;flex-direction:column;font:400 14px/1.55 "Red Hat Mono",ui-monospace,monospace}
-#term.on{display:flex}
-#term .bar{padding:9px 14px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12px;display:flex;justify-content:space-between}
-#tout{flex:1;overflow-y:auto;padding:14px 16px;white-space:pre-wrap}
-#term form{display:flex;padding:0 16px 14px;gap:8px;align-items:center}
-#term input{flex:1;background:none;border:0;color:#fff;font:inherit;outline:none}
-
-/* toast + finale */
-#toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-10px);background:#fff;color:#000;border-radius:22px;padding:10px 18px;font-size:14px;font-weight:500;opacity:0;transition:.35s;z-index:11;pointer-events:none;max-width:90vw;text-align:center}
+.name{position:fixed;top:26px;left:30px;font:900 14px/1 "Red Hat Display",sans-serif;letter-spacing:.06em;text-transform:uppercase;z-index:3}
+#hint{position:fixed;left:0;right:0;bottom:30px;text-align:center;color:var(--mute);font-size:14px;z-index:3;pointer-events:none;opacity:0;transition:opacity .8s}
+#toast{position:fixed;left:50%;top:70px;transform:translate(-50%,-10px);background:#fff;color:#000;border-radius:22px;padding:9px 18px;font-size:14px;font-weight:500;opacity:0;transition:.35s;z-index:40;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-#finale{position:fixed;inset:0;background:#000;z-index:20;display:none;place-items:center;text-align:center;cursor:pointer}
-#finale.on{display:grid}
-#finale h1{font:900 clamp(46px,9vw,140px)/.95 "Red Hat Display",sans-serif;letter-spacing:-.03em;margin:0}
-#finale svg{width:min(70vw,900px);height:40px;display:block;margin:26px auto 0}
-#finale p{color:var(--mute);font-size:14px;margin-top:22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* posters, guestbook, board, stamps */
-.ovl{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:14;display:none;place-items:center;padding:20px}
-.ovl.on{display:grid}
-.ovl .x{position:fixed;top:18px;right:18px}
-.card{width:min(360px,78vw);aspect-ratio:3/4;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1);cursor:pointer}
-.card.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;border:2px solid #fff;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#000;overflow:hidden;display:flex;flex-direction:column;padding:26px}
-.face.back{transform:rotateY(180deg);padding:14px}
-.front .pt{font:900 clamp(40px,7vw,58px)/.9 "Red Hat Display",sans-serif;letter-spacing:-.02em;margin-top:auto}
-.front .ps{color:var(--mute);font-size:13px;margin-top:12px;letter-spacing:.08em}
-.front .pb{font:900 64px/1 "Red Hat Display",sans-serif}
-.front .pb small{display:block;font:500 14px "Red Hat Text";color:var(--mute)}
-.back img{width:100%;flex:1;object-fit:cover;filter:grayscale(1);border-radius:3px;min-height:0}
-.back .ph{flex:1;border:1px dashed var(--dim);border-radius:3px;display:grid;place-items:center;color:var(--mute);font-size:14px}
-.back p{margin:12px 4px 2px;font-size:15px}
-.lbhint{position:fixed;bottom:24px;left:0;right:0;text-align:center;color:var(--mute);font-size:14px}
-.gbin{width:min(560px,94vw);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px;max-height:92vh;overflow-y:auto}
-.gbin h2{font:900 34px/1 "Red Hat Display",sans-serif;margin:0 0 8px}
-.gbin p{color:#ddd;margin:0 0 14px}
-#sig{width:100%;height:170px;border:1px dashed rgba(255,255,255,.4);border-radius:12px;display:block;touch-action:none;cursor:crosshair;background:#050505}
-.gbrow{display:flex;gap:8px;margin:12px 0 18px}
-.gbrow input{flex:1;min-width:0;background:none;border:1px solid var(--line);border-radius:21px;color:#fff;font:inherit;font-size:15px;padding:0 16px;min-height:42px}
-#gbList{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-#gbList figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px}
-#gbList svg{width:100%;height:60px;display:block}
-#gbList figcaption{font-size:12px;color:var(--mute);text-align:center}
-.board{position:relative;height:600px;background:#111;border:1px solid var(--line);border-radius:10px;margin-top:18px;overflow:hidden;touch-action:none}
-.pol{position:absolute;width:168px;background:#f1f1f1;color:#111;padding:9px 9px 12px;border-radius:2px;box-shadow:0 10px 26px rgba(0,0,0,.55);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
-.pol:active{cursor:grabbing}
-.pol img{width:100%;height:124px;object-fit:cover;filter:grayscale(1);display:block;pointer-events:none}
-.pol .ph{height:124px;background:#d4d4d4;display:grid;place-items:center;font-size:12px;color:#555;text-align:center;padding:8px}
-.pol p{margin:8px 0 0!important;font:500 14px/1.25 "Red Hat Text",sans-serif;text-align:center;color:#111}
-.pol::before{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;border:2px solid #111}
-.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px;margin-top:22px}
-.stamp{border:2px solid #fff;border-radius:50%;aspect-ratio:1;display:grid;place-content:center;text-align:center;padding:10px;font:900 13px/1.1 "Red Hat Display",sans-serif;text-transform:uppercase;letter-spacing:.03em;animation:thunk .45s cubic-bezier(.2,1.6,.4,1) both}
-.stamp.sq{border-radius:8px}
-.stamp small{display:block;font:500 11px/1.2 "Red Hat Text",sans-serif;text-transform:none;color:var(--mute);margin-top:5px;letter-spacing:0}
-.stamp.next{border-style:dashed;opacity:.55}
-@keyframes thunk{from{opacity:0;transform:scale(1.6) rotate(var(--r))}to{opacity:1;transform:scale(1) rotate(var(--r))}}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:#fff;color:#000;border-radius:22px;font-weight:700;text-decoration:none;margin-top:6px}
-@media (prefers-reduced-motion:reduce){.stamp{animation:none;transform:rotate(var(--r))}.card{transition:none}}
-body:not(.full) #idxBtn,body:not(.full) #ask{opacity:0;pointer-events:none}
-#idxBtn,#ask{transition:opacity .5s}
-/* the computer */
-#mac{position:fixed;inset:0;z-index:15;display:none;opacity:0;transform:scale(1.05);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1);background:#0c0c0c;overflow:hidden}
+/* ---------- the computer ---------- */
+#mac{position:fixed;z-index:15;display:none;opacity:0;transition:opacity .5s ease;background:#05070b;overflow:hidden;border-radius:8px}
 #mac.on{display:block}#mac.show{opacity:1;transform:none}
-.mbar{position:relative;z-index:2;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px;background:rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.08);color:#ddd}
-.mbar b{font-weight:700;margin-right:18px;color:#fff}.mbar span{margin-right:16px;color:#aaa}
-.lid{background:none;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:12px;padding:3px 11px;font-size:12px;cursor:pointer;margin-left:12px}
-.lid:hover{border-color:#fff}
-#mdesk{position:absolute;inset:30px 0 0 0;overflow:hidden}
-#mdesk::before{content:"";position:absolute;left:0;right:0;top:74%;height:1px;background:rgba(255,255,255,.14)}
-#mdesk::after{content:"What a time to be alive.";position:absolute;left:0;right:0;top:calc(74% + 16px);text-align:center;color:rgba(255,255,255,.18);font:900 14px "Red Hat Display",sans-serif;letter-spacing:.04em}
-.win{position:absolute;background:#faf8f3;color:#1b1b1b;border-radius:12px;box-shadow:0 30px 90px rgba(0,0,0,.65);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.14);z-index:3}
-.tb{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#ecebe5;border-bottom:1px solid #dcdad2;cursor:grab;flex:none;user-select:none;-webkit-user-select:none;touch-action:none}
-.tb .dot,.tb i{width:12px;height:12px;border-radius:50%;background:#d3d1ca;border:0;padding:0;display:block;flex:none}
-.tb .dot{cursor:pointer;position:relative}.tb .dot:hover{background:#8d8b84}
-.tb .dot:focus-visible{outline:2px solid #1b1b1b;outline-offset:2px}
-.tb .url{flex:1;margin:0 56px 0 24px;height:24px;border-radius:7px;background:#fff;border:1px solid #dcdad2;font:500 12px "Red Hat Text",sans-serif;color:#6b6b6b;display:grid;place-items:center}
-.tb .ttl{flex:1;text-align:center;font:600 13px "Red Hat Text",sans-serif;color:#444;margin-right:56px}
+#wall{position:absolute;inset:0;width:100%;height:100%}
+#streak{stroke-dasharray:1;stroke-dashoffset:1}
+#mac.show #streak{transition:stroke-dashoffset 2.4s cubic-bezier(.3,.1,.2,1) .3s;stroke-dashoffset:0}
+.mbar{position:relative;z-index:60;height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px;background:rgba(10,12,16,.55);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.07)}
+.mbar .l,.mbar .r{display:flex;align-items:center;gap:4px}
+.mbar b{font:700 13px "Red Hat Display",sans-serif;margin-right:12px}
+.mbar button{background:none;border:0;padding:4px 9px;border-radius:6px;cursor:pointer;color:#dcdcdc;font-size:13px}
+.mbar button:hover,.mbar button:focus-visible{background:rgba(255,255,255,.12);color:#fff;outline:none}
+.mbar time{color:#bdbdbd;margin-right:8px;font-variant-numeric:tabular-nums}
+.mbar #lid{border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:2px 11px;color:#fff}
+#mdesk{position:absolute;inset:32px 0 0 0;overflow:hidden}
+.dicons{position:absolute;top:22px;right:22px;display:flex;flex-direction:column;gap:18px;z-index:1}
+.dicon{width:84px;background:none;border:0;padding:6px 0;border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:#f0f0f0;text-shadow:0 1px 6px rgba(0,0,0,.8);text-decoration:none}
+.dicon:hover,.dicon:focus-visible{background:rgba(255,255,255,.1);outline:none}
+.dicon svg{width:44px;height:44px;fill:rgba(255,255,255,.08);stroke:#fff;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.dock{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:10px;padding:10px 12px 7px;background:rgba(18,20,24,.5);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:22px;z-index:50;max-width:calc(100% - 16px)}
+.app{background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#cfcfcf;position:relative;flex:none;width:56px}
+.app i{width:50px;height:50px;border-radius:13px;background:linear-gradient(160deg,#30333a,#121316);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.4);display:grid;place-items:center;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.app:hover i,.app:focus-visible i{transform:translateY(-6px) scale(1.08)}.app:focus-visible{outline:none}.app:focus-visible i{border-color:#fff}
+.app svg{width:25px;height:25px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app.run::after{content:"";position:absolute;bottom:-4px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+.snd{position:fixed;top:16px;right:22px;z-index:3;min-height:40px;padding:0 15px;border:1px solid rgba(255,255,255,.3);border-radius:20px;background:none;cursor:pointer;font-size:13px}
+.snd:hover,.snd:focus-visible{border-color:#fff;outline:none}
+.note{position:absolute;left:26px;bottom:118px;width:190px;padding:16px 16px 18px;background:#f4f2ec;color:#111;border:0;text-align:left;font:italic 500 17px/1.3 "Newsreader",Georgia,serif;transform:rotate(-3deg);box-shadow:0 14px 34px rgba(0,0,0,.55);cursor:pointer;z-index:1;transition:transform .25s}
+.note:hover,.note:focus-visible{transform:rotate(-1deg) scale(1.03);outline:none}
+.notif{position:absolute;top:14px;right:124px;width:300px;padding:12px 14px;border-radius:14px;background:rgba(24,26,31,.78);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.16);color:#fff;text-align:left;cursor:pointer;z-index:70;transform:translateX(130%);transition:transform .6s cubic-bezier(.2,.9,.2,1);font-size:14px;line-height:1.35}
+.notif.in{transform:none}.notif:not(.in){opacity:0;transition:transform .6s cubic-bezier(.2,.9,.2,1),opacity .6s}.notif b{display:block;font:700 13px "Red Hat Display",sans-serif;margin-bottom:2px}.notif small{float:right;color:#9a9a9a;font-size:12px}
+.ghost{position:absolute;left:0;top:0;width:18px;height:22px;z-index:80;pointer-events:none;transition:transform 1.1s cubic-bezier(.4,.1,.2,1),opacity .5s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.draft{padding:18px 20px;display:flex;flex-direction:column;height:100%}
+.draft p{flex:1;margin:0;font-size:17px;line-height:1.45}
+@media (max-width:820px){.draft{padding:12px 16px}.draft p{font-size:15.5px}.notif{top:auto;bottom:160px}}.draft p::after{content:"";display:inline-block;width:2px;height:1.05em;background:#fff;vertical-align:-3px;margin-left:2px;animation:bl 1s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.draft div{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}
+@media (max-width:820px){.note{left:12px;bottom:100px;width:150px;font-size:15px;padding:12px}.notif{right:8px;left:8px;width:auto;top:8px}.snd{top:12px;right:14px}}
+body.in .name,body.in .snd{opacity:0;pointer-events:none}.name,.snd{transition:opacity .4s}
+.mbar{white-space:nowrap}
+@media (max-width:820px){.mbar time{display:none}}
+@media (max-height:560px) and (min-width:821px){.app{font-size:0;gap:0;width:44px}.app i{width:40px;height:40px;border-radius:11px}.app svg{width:20px;height:20px}.dock{bottom:6px;padding:6px 8px 5px;gap:6px}.dicons,.note{display:none}}
+/* notes */
+.notes{display:grid;grid-template-columns:200px minmax(0,1fr);height:100%;background:#faf8f3;color:#1b1b1b}
+.nlist{background:#efede6;border-right:1px solid #dcdad2;overflow-y:auto;padding:10px 8px}
+.nlist h4{font:700 11px "Red Hat Text",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8a877e;margin:8px 8px 8px}
+.nlist button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;cursor:pointer;color:#1b1b1b}
+.nlist button b{display:block;font:700 14px "Red Hat Text",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nlist button span{display:block;font-size:12px;color:#8a877e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nlist button:hover{background:#e4e2da}.nlist button.on{background:#1b1b1b;color:#fff}.nlist button.on span{color:#bdbdbd}
+.nlist button:focus-visible{outline:2px solid #1b1b1b;outline-offset:1px}
+.npage{overflow-y:auto;padding:30px 38px 60px;font-family:"Newsreader",Georgia,serif}
+.npage time{display:block;text-align:center;font:500 12px "Red Hat Text",sans-serif;color:#8a877e;margin-bottom:18px}
+.npage h1{font:500 30px/1.15 "Newsreader",Georgia,serif;margin:0 0 18px;letter-spacing:-.01em}
+.npage p{font-size:18px;line-height:1.55;margin:0 0 16px}
+.npage a{color:inherit;text-decoration-color:#b9b6ac;text-underline-offset:4px;text-decoration-thickness:1px}
+.npage ul{margin:0 0 18px;padding:0;list-style:none}
+.npage li{font-size:17.5px;line-height:1.45;padding:9px 0 9px 30px;position:relative;border-bottom:1px solid #ebe8df}
+.npage li::before{content:"";position:absolute;left:4px;top:15px;width:13px;height:13px;border:1.5px solid #1b1b1b;border-radius:50%}
+.npage li.d{color:#8a877e;text-decoration:line-through}.npage li.d::before{background:#1b1b1b}
+.npage li small{display:block;font:400 13px "Red Hat Text",sans-serif;color:#8a877e;text-decoration:none;margin-top:2px}
+.npage .row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #ebe8df;font-size:17.5px}
+.npage .row span{color:#8a877e;white-space:nowrap}
+.npage h3{font:700 12px "Red Hat Text",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a877e;margin:26px 0 6px}
+@media (max-width:820px){.notes{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.nlist{display:flex;gap:4px;overflow-x:auto;border-right:0;border-bottom:1px solid #dcdad2;padding:8px}.nlist h4{display:none}.nlist button{flex:none;width:auto}.nlist button span{display:none}.npage{padding:22px 22px 50px}.npage h1{font-size:25px}}
+/* windows */
+.win{position:absolute;background:#0e0f12;color:#f1f1f1;border-radius:13px;box-shadow:0 34px 100px rgba(0,0,0,.7);overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.14);z-index:3;animation:pop .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}}
+.tb{height:40px;display:flex;align-items:center;gap:8px;padding:0 13px;background:#17181c;border-bottom:1px solid #25262b;cursor:grab;flex:none;user-select:none;-webkit-user-select:none;touch-action:none}
+.tb .dot{width:13px;height:13px;border-radius:50%;background:#3a3c42;border:0;padding:0;cursor:pointer;flex:none}
+.tb .dot:hover,.tb .dot:focus-visible{background:#fff;outline:none}
+.tb .ttl{flex:1;text-align:center;font:500 13px "Red Hat Text",sans-serif;color:#bdbdbd;margin-right:21px}
+.tb .url{flex:1;margin:0 60px 0 30px;height:25px;border-radius:7px;font-size:12px;display:grid;place-items:center}
 .win .body{flex:1;overflow-y:auto;overscroll-behavior:contain}
-.bm{font-family:"Newsreader",Georgia,serif;color:#1b1b1b}
-.bm .wrap{max-width:700px;margin:0 auto;padding:52px 34px 90px}
-.bm header{position:static;display:flex;justify-content:space-between;align-items:baseline;padding:0;pointer-events:auto;z-index:auto}
-.bm header>*{pointer-events:auto}
+.win.paper{background:#faf8f3;color:#1b1b1b}
+.paper .tb{background:#ecebe5;border-bottom-color:#dcdad2}.paper .tb .dot{background:#cfcdc5}.paper .tb .dot:hover{background:#1b1b1b}
+.paper .url{background:#fff;border:1px solid #dcdad2;color:#6b6b6b}
+/* about page */
+.bm{font-family:"Newsreader",Georgia,serif}
+.bm .wrap{max-width:700px;margin:0 auto;padding:54px 34px 90px}
+.bm .top{display:flex;justify-content:space-between;align-items:baseline}
 .bm .nm{font:500 25px/1 "Newsreader",Georgia,serif;letter-spacing:-.01em}
-.bm nav a{font-size:16px;color:#6b6b6b;margin-left:22px;cursor:pointer;text-decoration:none}
-.bm nav a.on{color:#1b1b1b;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
-.bm .lab{font:700 12px/1 "Red Hat Text",sans-serif;letter-spacing:.16em;color:#777;margin:70px 0 24px;text-transform:uppercase}
+.bm .top button{background:none;border:0;padding:0;font:400 16px "Newsreader",Georgia,serif;color:#6b6b6b;margin-left:22px;cursor:pointer}
+.bm .top button.on{color:#1b1b1b;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.bm .lab{font:700 12px/1 "Red Hat Text",sans-serif;letter-spacing:.16em;color:#777;margin:66px 0 24px;text-transform:uppercase}
 .bm p{font-size:19.5px;line-height:1.58;margin:0 0 22px}
 .bm a{color:inherit;text-decoration-color:#b9b6ac;text-underline-offset:4px;text-decoration-thickness:1px}
 .bm a:hover{text-decoration-color:#1b1b1b}
 .bm .row{display:flex;justify-content:space-between;gap:20px;padding:14px 0;border-bottom:1px solid #e5e2d8;font-size:18.5px}
 .bm .row span{color:#8a877e;white-space:nowrap}
-.dock{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:7px;padding:8px 10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:20px;z-index:50;max-width:calc(100vw - 16px)}
-.app{width:48px;height:48px;border-radius:12px;background:linear-gradient(#fbfbfa,#e9e8e4);display:grid;place-items:center;border:0;padding:0;cursor:pointer;position:relative;transition:transform .18s cubic-bezier(.3,1.6,.5,1);flex:none}
-.app:hover,.app:focus-visible{transform:translateY(-9px) scale(1.2);outline:none}
-.app svg{width:27px;height:27px;stroke:#111;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.app .tip{position:absolute;bottom:62px;left:50%;transform:translateX(-50%);background:rgba(28,28,28,.94);color:#fff;font:500 12px "Red Hat Text",sans-serif;padding:4px 9px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
-.app:hover .tip,.app:focus-visible .tip{opacity:1}
-.app.run::after{content:"";position:absolute;bottom:-6px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
-.dsep{width:1px;align-self:stretch;background:rgba(255,255,255,.22);margin:4px 3px}
-.pane{padding:22px 24px 30px;font-size:15px;line-height:1.5}
-.pane h3{font:700 18px "Red Hat Display",sans-serif;margin:0 0 6px}
-.pane .muted{color:#8a877e}
-.pane ul{padding-left:18px;margin:8px 0 18px}.pane li{margin:5px 0}
-.pane .todo{color:#a19e95;font-style:italic}
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:12px}
-.wall figure{margin:0;aspect-ratio:1;border-radius:8px;overflow:hidden;position:relative;background:#e6e4dd}
-.wall img{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
-.wall .tile{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;background:#1b1b1b;color:#fff}
-.wall .tile b{font:900 15px/1.05 "Red Hat Display",sans-serif;text-transform:uppercase}
-.wall .tile small{color:#9a9a9a;font-size:11px;margin-top:3px}
-.wall figcaption{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:13px;margin:10px 0 18px}
-.cal b{font-size:11px;color:#8a877e;padding:4px 0}
-.cal span{padding:7px 0;border-radius:50%}.cal span.t{background:#1b1b1b;color:#fff}
+/* dark app panes */
+.pane{padding:26px 28px 34px}
+.pane h2{font:900 26px/1.05 "Red Hat Display",sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+.pane h3{font:700 18px/1.2 "Red Hat Display",sans-serif;margin:0 0 4px}
+.pane .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.pane p{margin:0 0 12px;color:#dedede}
+.pane a{color:#fff;text-underline-offset:4px}
+.go{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;background:#fff;color:#000!important;border-radius:20px;font-weight:700;font-size:14px;text-decoration:none;margin-top:4px;border:0;cursor:pointer}
+.post{border-top:1px solid var(--line);padding:16px 0}
+.post small{color:var(--mute);display:block;margin-bottom:5px;font-size:13px}
+.post p{margin:0;font-size:15.5px;line-height:1.5}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 18px}
+.stats b{display:block;font:900 26px/1 "Red Hat Display",sans-serif}.stats span{color:var(--mute);font-size:13px}
+.proj{border-top:1px solid var(--line);padding:22px 0;display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start}
+.proj img,.proj .ph{width:150px;height:104px;object-fit:cover;object-position:top;border-radius:8px;filter:grayscale(1);border:1px solid var(--line);display:block}
+.proj .ph{display:grid;place-items:center;font:900 20px "Red Hat Display",sans-serif;background:#16171b}
+.proj p{margin:4px 0 8px;font-size:15px}.proj .sub{margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.grid figure{margin:0;position:relative;border-radius:8px;overflow:hidden;aspect-ratio:4/3;background:#16171b}
+.grid img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);display:block}
+.grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;font-size:12.5px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+#globe{width:100%;max-width:400px;aspect-ratio:1;display:block;margin:4px auto 6px;cursor:grab;touch-action:none}
+.ctry{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0}
+.ctry button{border:1px solid var(--line);background:none;border-radius:15px;padding:5px 11px;font-size:13px;cursor:pointer}
+.ctry button span{color:var(--dim);margin-left:6px}
+.ctry button:hover{border-color:#fff}
+.ctry button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}.ctry button[aria-pressed=true] span{color:#555}
+.field{display:block;margin:0 0 12px}.field span{display:block;color:var(--mute);font-size:13px;margin-bottom:4px}
+.field input,.field textarea{width:100%;background:#16171b;border:1px solid #2a2b30;border-radius:9px;color:#fff;font:inherit;font-size:16px;padding:10px 12px;outline:none;resize:none}
+.field input:focus,.field textarea:focus{border-color:#fff}
 .mchat{display:flex;flex-direction:column;height:100%}
-.mlog{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#faf8f3}
-.mlog .msg{max-width:84%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.4}
-.mlog .me{align-self:flex-end;background:#1b1b1b;color:#fff}
-.mlog .ben{align-self:flex-start;background:#e9e7e0;color:#1b1b1b}
-.mchat form{display:flex;border-top:1px solid #dcdad2;background:#fff}
-.mchat input{flex:1;border:0;padding:13px 14px;font:inherit;font-size:14.5px;outline:none;background:none;color:#1b1b1b}
-.mchat button{border:0;background:none;padding:0 16px;font-weight:700;cursor:pointer;color:#1b1b1b}
-.msug{display:flex;flex-wrap:wrap;gap:6px}.msug button{border:1px solid #d3d1ca;background:#fff;border-radius:14px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:#1b1b1b}
-@media (max-width:820px){.app{width:38px;height:38px;border-radius:10px}.app svg{width:21px;height:21px}.dock{gap:4px;padding:6px;overflow-x:auto;justify-content:flex-start}.bm .wrap{padding:34px 22px 70px}.bm p{font-size:17.5px}.mbar span{display:none}}
+.mlog{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.4}
+.msg.me{align-self:flex-end;background:#fff;color:#000}.msg.ben{align-self:flex-start;background:#1c1d21}
+.msug{display:flex;flex-wrap:wrap;gap:6px}.msug button{border:1px solid var(--line);background:none;border-radius:14px;padding:5px 10px;font-size:12.5px;cursor:pointer}.msug button:hover{border-color:#fff}
+.mchat form{display:flex;border-top:1px solid #25262b}
+.mchat input{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:16px;padding:13px 16px;outline:none}
+.mchat form button{background:none;border:0;padding:0 16px;font-weight:700;cursor:pointer}
+.term{display:flex;flex-direction:column;height:100%;font:400 13.5px/1.55 "Red Hat Mono",ui-monospace,monospace;background:#08090b}
+.term pre{flex:1;margin:0;overflow-y:auto;padding:14px 16px;white-space:pre-wrap;font:inherit}
+.term form{display:flex;gap:8px;padding:0 16px 14px}.term input{flex:1;background:none;border:0;color:#fff;font:inherit;font-size:16px;outline:none}
 @media (max-width:820px){
-  #panel{width:100vw;top:auto;height:70vh;border-left:0;border-top:1px solid var(--line);border-radius:20px 20px 0 0;transform:translateY(102%)}
-  #panel .in{padding:30px 22px 60px}
-  #close{margin:12px 12px 0 0}
-  header{padding:12px 16px}
-  #ask{left:16px;bottom:14px}
-  #chat{left:16px;bottom:66px}
-  #hint{bottom:74px;font-size:13px}
-  #index{right:16px;top:62px}
+  .name{top:20px;left:20px}
+  .mbar .l button{display:none}
+  .dock{gap:6px 4px;padding:8px 6px 6px;flex-wrap:wrap;justify-content:center;width:calc(100% - 16px)}
+  .app{width:46px;font-size:10px}.app i{width:42px;height:42px;border-radius:11px}.app svg{width:21px;height:21px}
+  .dicons{top:12px;right:8px;gap:8px}.dicon{width:72px;font-size:11.5px}.dicon svg{width:36px;height:36px}
+  .bm .wrap{padding:34px 22px 70px}.bm p{font-size:17.5px}.bm .row{font-size:16.5px}
+  .proj{grid-template-columns:1fr}.proj img,.proj .ph{width:100%;height:150px}
+  .pane{padding:22px 20px 30px}
 }
-@media (prefers-reduced-motion:reduce){#panel{transition:none}}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-hidden="true"></canvas>
 <div id="hots"></div>
-
-<header>
-  <button class="name" id="home" type="button">Ben Lewandowski</button>
-  <button class="chip" id="idxBtn" type="button" aria-expanded="false" aria-controls="index">Index</button>
-</header>
-<nav id="index" aria-label="Rooms"></nav>
-<p id="hint">Everything in the room is a door. Click anything. Curious? Press <kbd>/</kbd></p>
-
-<aside id="panel" aria-hidden="true" aria-labelledby="pTitle">
-  <button class="chip" id="close" type="button">Close</button>
-  <div class="in" id="pBody"></div>
-</aside>
-
-<button class="chip" id="ask" type="button" aria-expanded="false" aria-controls="chat">Ask Ben</button>
-<section id="chat" aria-label="Ask Ben">
-  <div class="top"><div><b>Ask Ben</b><small>Preview · answers come from Ben's own notes</small></div><button class="chip" id="chatX" type="button" aria-label="Close chat">✕</button></div>
-  <div id="log" aria-live="polite"></div>
-  <form id="chatF"><label class="sr" for="chatI">Ask a question</label><input id="chatI" autocomplete="off" placeholder="How did you get into AI?"><button type="submit">Send</button></form>
-</section>
-
-<section id="term" aria-label="Terminal">
-  <div class="bar"><span>ben@lewandowski ~ </span><span>esc to close</span></div>
-  <div id="tout"></div>
-  <form id="termF"><span>›</span><label class="sr" for="termI">Command</label><input id="termI" autocomplete="off" spellcheck="false"></form>
-</section>
-
+<div class="name">Ben Lewandowski</div>
+<button class="snd" id="snd" type="button" aria-pressed="false">Sound off</button>
+<p id="hint">Click the laptop</p>
 <div id="toast" role="status"></div>
+
 <div id="mac" role="dialog" aria-modal="true" aria-label="Ben's computer">
-  <div class="mbar"><div><b>Ben</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></div><div><span id="mclock"></span><button class="lid" id="lid" type="button">Close the lid</button></div></div>
-  <div id="mdesk"></div>
+  <svg id="wall" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04060a"/><stop offset=".62" stop-color="#0b0e14"/><stop offset=".78" stop-color="#1b1e25"/><stop offset=".781" stop-color="#07090c"/><stop offset="1" stop-color="#030405"/></linearGradient>
+      <radialGradient id="glow" cx=".325" cy=".78" r=".34"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="520" y1="780" x2="1330" y2="70"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#sky)"/>
+    <g id="stars" fill="#fff"></g>
+    <rect width="1600" height="1000" fill="url(#glow)"/>
+    <path d="M520 780 C536 470 760 190 1330 70" fill="none" stroke="#fff" stroke-width="16" opacity=".16" filter="url(#blur)"/>
+    <path id="streak" pathLength="1" d="M520 780 C536 470 760 190 1330 70" fill="none" stroke="url(#fade)" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M0 780H1600" stroke="#fff" stroke-opacity=".22"/>
+    <path d="M500 780v-34M508 780v-46M500 752h8M500 764h8M536 780v-18M470 780h80" stroke="#fff" stroke-opacity=".7" stroke-width="1.5" fill="none"/>
+    <path d="M520 786V990" stroke="#fff" stroke-width="5" opacity=".2" filter="url(#blur)"/>
+  </svg>
+  <div class="mbar">
+    <div class="l"><b>Ben Lewandowski</b><button type="button" data-open="about">About</button><button type="button" data-open="work">Work</button><button type="button" data-open="projects">Projects</button><button type="button" data-open="travel">Travel</button></div>
+    <div class="r"><time id="mclock"></time><button id="lid" type="button">Back to the room</button></div>
+  </div>
+  <div id="mdesk">
+    <div class="dicons">
+      <button class="dicon" type="button" data-open="projects"><svg viewBox="0 0 48 48"><path d="M5 13a3 3 0 013-3h10l4 5h18a3 3 0 013 3v19a3 3 0 01-3 3H8a3 3 0 01-3-3z"/></svg>Projects</button>
+      <button class="dicon" type="button" data-open="travel"><svg viewBox="0 0 48 48"><path d="M5 13a3 3 0 013-3h10l4 5h18a3 3 0 013 3v19a3 3 0 01-3 3H8a3 3 0 01-3-3z"/></svg>Travel</button>
+      <a class="dicon" href="/a16z"><svg viewBox="0 0 48 48"><path d="M12 5h17l8 8v27a3 3 0 01-3 3H12a3 3 0 01-3-3V8a3 3 0 013-3z"/><path d="M29 5v8h8" fill="none"/><path d="M15 32c6 0 6-9 12-9s3 6 7 6" fill="none"/></svg>One line</a>
+    </div>
+    <button class="note" id="note" type="button" data-open="projects"></button>
+  </div>
   <nav class="dock" id="dock" aria-label="Apps"></nav>
 </div>
-<div class="ovl" id="lb" role="dialog" aria-modal="true" aria-label="Poster"><button class="chip x" type="button" data-close>Close</button><div class="card" id="card" tabindex="0" role="button" aria-label="Flip the poster"><div class="face front" id="cf"></div><div class="face back" id="cb"></div></div><p class="lbhint">Click the poster to flip it</p></div>
-<div class="ovl" id="gb" role="dialog" aria-modal="true" aria-label="Guestbook"><div class="gbin"><button class="chip x" type="button" data-close>Close</button><span class="kicker">The guestbook</span><h2>Sign in one line</h2><p>Draw your signature without lifting your finger, then add your name.</p><canvas id="sig" aria-label="Signature pad"></canvas><div class="gbrow"><label class="sr" for="gbn">Your name</label><input id="gbn" placeholder="Your name" maxlength="40"><button class="chip" type="button" id="gbClear">Clear</button><button class="chip" type="button" id="gbSave">Sign</button></div><div id="gbList"></div><p class="meta" style="margin-top:14px">For now, signatures stay on this device.</p></div></div>
-<div id="finale" role="dialog" aria-label="What a time to be alive"><div><h1>What a time<br>to be alive.</h1><svg viewBox="0 0 900 40" fill="none"><path id="fl" d="M0 20 C150 20 200 6 300 20 S520 34 600 20 S800 8 900 20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg><p>Click anywhere to go back.</p></div></div>
-
-<!-- panel content -->
-<template id="t-built">
-  <span class="kicker">The laptop</span><h2 id="pTitle">Things I've built</h2>
-  <p class="lede">Every launch is also a post. I build with AI, ship it, then tell people. Here's what, and how.</p>
-  <div class="item">
-    <h3>The Renewal Radar</h3><div class="meta">iOS app · App Store</div>
-    <img class="shot" src="/a16z/img/renewal.jpg" alt="The Renewal Radar on the App Store">
-    <p>My first app. Built with AI, shipped to the App Store.</p>
-    <div class="stat"><b>17,657</b><span>launch post impressions</span></div><div class="stat"><b>249</b><span>reactions</span></div>
-    <ol class="steps"><li>The problem it solves <span class="todo">(Ben to add)</span></li><li>Built with AI: the tools and prompts <span class="todo">(Ben to add)</span></li><li>Shipped to the App Store</li><li>Launched with a LinkedIn post that reached 17,657 people</li></ol>
-  </div>
-  <div class="item">
-    <h3>Case AI</h3><div class="meta">caseai.ca · with Ben Macklin</div>
-    <img class="shot" src="/a16z/img/caseai.jpg" alt="Case AI website">
-    <p>An AI interviewer for consulting case prep. Practice a case out loud, any time, without begging a friend for a mock at midnight.</p>
-    <div class="stat"><b>26,970</b><span>launch post impressions</span></div><div class="stat"><b>195</b><span>reactions</span></div>
-    <ol class="steps"><li>Saw the pain recruiting for consulting</li><li>Built it with Ben Macklin <span class="todo">(stack and timeline to add)</span></li><li>Launched to business students on LinkedIn</li></ol>
-  </div>
-  <div class="item">
-    <h3>QBarLive</h3><div class="meta">Acquired · Queen's</div>
-    <p>A live link that shows the line-ups at bars around Queen's, so you know before you walk over. I didn't build it. I acquired it. <span class="todo">(Link, how the deal happened, and usage to add)</span></p>
-  </div>
-  <div class="item">
-    <h3>The QCIB website</h3><div class="meta">Co-Chair</div>
-    <p>I co-chair QCIB and built its website. <span class="todo">(Link and story to add)</span></p>
-  </div>
-</template>
-
-<template id="t-media">
-  <span class="kicker">The phone</span><h2 id="pTitle">Media</h2>
-  <p class="lede">I post about what I build, Canadian tech and AI. The numbers so far:</p>
-  <div class="stat"><b>83,000+</b><span>impressions, five LinkedIn posts</span></div><div class="stat"><b>2,052</b><span>LinkedIn followers</span></div>
-  <div class="item"><h3>What actually spreads</h3>
-    <ol class="steps"><li>A specific audience. If the problem lands in one line, people share it.</li><li>Show the thing working. Demos beat descriptions.</li><li>Post as a builder, not a company. People share a classmate; they scroll past an ad.</li></ol></div>
-  <div class="item"><h3>Building someone else's voice</h3><div class="meta">Aleph · Summer 2026</div>
-    <p>At Aleph I worked alongside Tomer Diari and helped build his media presence. I saw up close how a great investor turns a point of view into an audience.</p></div>
-  <div class="item"><h3>On X</h3><div class="meta"><a href="https://x.com/benlewandowski_">@benlewandowski_</a></div>
-    <p>Daily posts on Canadian tech and AI. Recent ones: LarpGPT, Shopify, AI adoption.</p></div>
-  <div class="item"><h3>The McKinsey post</h3><p>22,225 impressions.</p></div>
-</template>
-
-<template id="t-rooms">
-  <span class="kicker">The microphone</span><h2 id="pTitle">Rooms</h2>
-  <p class="lede">Audiences start in rooms. These are the ones I've filled.</p>
-  <div class="item"><h3>Cursor Hackathon at Queen's</h3><div class="meta">QVibe × Cursor · first ever at Queen's</div>
-    <img class="shot" src="/a16z/img/hackathon.jpg" alt="Students at the Cursor Hackathon at Queen's">
-    <div class="stat"><b>60+</b><span>students signed up</span></div></div>
-  <div class="item"><h3>QVibe</h3><div class="meta">Queen's Applied AI Club</div><p>Co-founded with Ben Macklin and Ray Goldberg.</p></div>
-  <div class="item"><h3>Cursor Café and AI Unlocked</h3><p>Workshops, a café, and a full conference.</p></div>
-  <div class="item"><h3>Birthright Israel Excel closing</h3><div class="meta">Tel Aviv</div>
-    <img class="shot" src="/a16z/img/excel.jpg" alt="Ben speaking at the Excel closing event">
-    <p>I gave the closing speech.</p></div>
-</template>
-
-<template id="t-places">
-  <span class="kicker">The globe</span><h2 id="pTitle">28 countries</h2>
-  <p class="lede">88 cities and counting. Drag the globe, or pick a country.</p>
-  <canvas id="globe" aria-label="Globe with every city Ben has visited"></canvas>
-  <p class="meta" id="gNow">The dotted line: Toronto → Kingston → Barcelona → Tel Aviv.</p>
-  <div class="ctry" id="ctry"></div>
-  <div class="item"><h3>Next</h3><p>Germany (Munich, Frankfurt, Berlin), San Sebastián, and the Nordics. They're the hollow dots.</p></div>
-</template>
-
-<template id="t-off">
-  <span class="kicker">The ball, the football and the plate</span><h2 id="pTitle">Off the clock</h2>
-  <p class="lede">Before AI, it was soccer, camp, coaching and food.</p>
-  <div class="item"><h3>Flag football</h3><p>I coach flag football. Here's a play.</p>
-    <svg class="play" viewBox="0 0 420 220" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-label="A flag football play diagram">
-      <line x1="10" y1="150" x2="410" y2="150" stroke-dasharray="4 8" opacity=".4"/>
-      <circle cx="210" cy="172" r="9"/><circle cx="210" cy="205" r="9"/><circle cx="90" cy="160" r="9"/><circle cx="330" cy="160" r="9"/><circle cx="150" cy="160" r="9"/>
-      <path d="M90 150 V70 L150 40" /><path d="M146 36 l6 4 -7 3"/>
-      <path d="M330 150 V90 L250 90"/><path d="M256 85 l-7 5 7 5"/>
-      <path d="M150 150 C150 110 200 120 230 60"/><path d="M226 66 l5 -7 2 9"/>
-      <path d="M210 196 C230 196 260 186 280 176" stroke-dasharray="3 6"/>
-      <text x="370" y="30" fill="#9a9a9a" stroke="none" font-family="Red Hat Text" font-size="13">TD</text>
-    </svg></div>
-  <div class="item"><h3>Soccer and camp</h3><p>Where most of my childhood went. <span class="todo">(Ben to add)</span></p></div>
-  <div class="item"><h3>Food reviews</h3><p>I review food. <span class="todo">(Top five spots to add)</span></p></div>
-</template>
-
-<template id="t-into">
-  <span class="kicker">The bookshelf</span><h2 id="pTitle">What I'm into</h2>
-  <p class="lede">AI, new media, and Canada learning to build.</p>
-  <div class="tags"><span>AI tools</span><span>Building in public</span><span>Canadian tech</span><span>Israeli tech</span><span>Venture</span><span>Distribution</span></div>
-  <div class="item"><h3>My media diet</h3><p>X for tech, replies, posting and speaking my mind. LinkedIn, TikTok and Instagram for consumption.</p></div>
-  <div class="item"><h3>A piece I keep rereading</h3><p><a href="https://medium.com/aleph-vc/why-we-are-so-optimistic-about-israel-9b41a0a7ec1f">Why we are so optimistic about Israel</a>, from Aleph.</p></div>
-  <div class="item"><h3>People I learn from</h3><p class="todo">(Ben to add)</p></div>
-</template>
-
-<template id="t-now">
-  <span class="kicker">The notebook</span><h2 id="pTitle">Now</h2>
-  <p class="lede">What I'm doing this month. Updated December 2026.</p>
-  <div class="item"><h3>Employee #4 at an AI startup</h3><p>Marketing, GTM, media and hiring.</p></div>
-  <div class="item"><h3>Growth at Cursor</h3><p>2025 to now.</p></div>
-  <div class="item"><h3>Queen's Smith Commerce</h3><p>Co-Chair of QCIB. Co-founder of QVibe.</p></div>
-  <div class="item"><h3>Next</h3><p>Applied to the a16z New Media Fellowship. Incoming Business Analyst at McKinsey, full time, Fall 2027.</p>
-    <p><a href="/a16z">See the application story →</a></p></div>
-</template>
-<template id="t-qbar">
-  <span class="kicker">The neon sign</span><h2 id="pTitle">QBarLive</h2>
-  <p class="lede">Live line-ups at the bars around Queen's, so you know before you walk over.</p>
-  <a class="btn" href="https://qbarlive.ca" target="_blank" rel="noopener">See tonight's lines at qbarlive.ca</a>
-  <div class="item"><h3>I didn't build it. I acquired it.</h3><p class="todo">(How the deal happened, what you changed, and how many students use it on a Thursday night: Ben to add)</p></div>
-</template>
-<template id="t-passport">
-  <span class="kicker">The passport</span><h2 id="pTitle">28 stamps</h2>
-  <p class="lede">One for every country. The dashed ones are next.</p>
-  <div class="stamps" id="stamps"></div>
-</template>
-<template id="t-photos">
-  <span class="kicker">The corkboard</span><h2 id="pTitle">Photos</h2>
-  <p class="lede">Pinned up, a little messy. Drag them around.</p>
-  <div class="board" id="board"></div>
-</template>
-<template id="t-trophy">
-  <span class="kicker">The trophy</span><h2 id="pTitle">Wins</h2>
-  <p class="lede">The small trophies that mattered.</p>
-  <div class="item"><h3>Flag football</h3><p class="todo">(Team, league, and any championships: Ben to add)</p></div>
-  <div class="item"><h3>The McKinsey offer</h3><p>Full time, Fall 2027.</p></div>
-  <div class="item"><h3>The first Cursor Hackathon at Queen's</h3><p>60+ students signed up.</p></div>
-</template>
-<template id="t-listen">
-  <span class="kicker">The headphones</span><h2 id="pTitle">On repeat</h2>
-  <p class="lede">What I'm listening to while I build.</p>
-  <div class="item"><h3>Playlist</h3><p class="todo">(Send a Spotify or Apple Music playlist link and it plays right here)</p></div>
-  <div class="item"><h3>Podcasts</h3><p class="todo">(Top three: Ben to add)</p></div>
-</template>
-<template id="t-camp">
-  <span class="kicker">The paddle</span><h2 id="pTitle">Camp</h2>
-  <p class="lede">Before the internet had my attention, camp did.</p>
-  <div class="item"><h3>Which camp</h3><p class="todo">(Name, years, camper or counsellor: Ben to add)</p></div>
-  <div class="item"><h3>The story I always tell</h3><p class="todo">(Ben to add)</p></div>
-  <div class="item"><h3>What camp taught me about rooms</h3><p class="todo">(Ben to add)</p></div>
-</template>
-<ol class="sr" id="srIndex"></ol>
 
 <script>
 {
-/* ---------- setup ---------- */
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const qs=new URLSearchParams(location.search);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-const G=700;let vw,vh,dpr,S,narrow;
-let cam={x:880,y:480,z:1},camT={x:880,y:480,z:1},panX=0;
+const G=700;let vw,vh,dpr,S,narrow,macOn=false;
+const home=()=>narrow?{x:725,y:520,z:cl((vw-24)/(S*700),.7,1.25)}:{x:940,y:455,z:vh<640?.78:.84};
+let cam={x:940,y:455,z:.84},camT={x:940,y:455,z:.84},lapK=0,lapT=0;
+const who=(()=>{const w=(qs.get('for')||'').replace(/[^\p{L} '-]/gu,'').trim().slice(0,20);return w?w[0].toUpperCase()+w.slice(1):''})();
+const scrRect=()=>{const sh=vh<560,mx=narrow?10:Math.max(sh?20:34,vw*.045),top=narrow||sh?12:32,bot=narrow||sh?30:62;return{x:mx,y:top,w:vw-2*mx,h:vh-top-bot}};
+const macCam=()=>{const r=scrRect(),z=r.w/(S*146);return{x:965,y:525+((r.y+r.h/2)-vh/2)/(S*z)*-1,z}};
+function layMac(){const r=scrRect(),m=document.getElementById('mac').style;m.left=r.x+'px';m.top=r.y+'px';m.width=r.w+'px';m.height=r.h+'px'}
 function size(){dpr=Math.min(2,devicePixelRatio||1);vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr;narrow=vw<=820;
-  S=narrow?Math.min(vw/600,vh/900):Math.min(vw/1600,vh/740);if(!opened)setHome();}
+  S=narrow?Math.min(vw/600,vh/900):Math.min(vw/1600,vh/740);if(macOn){camT=macCam();layMac()}else camT=home()}
 addEventListener('resize',size);
 
 /* ---------- shapes ---------- */
-const P=(...a)=>a;
 const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h],[x,y]];
 const arc=(cx,cy,rx,ry,a0=0,a1=Math.PI*2,n=48,rot=0)=>{const p=[];for(let i=0;i<=n;i++){const a=lerp(a0,a1,i/n),x=Math.cos(a)*rx,y=Math.sin(a)*ry;p.push([cx+x*Math.cos(rot)-y*Math.sin(rot),cy+x*Math.sin(rot)+y*Math.cos(rot)])}return p};
-const OBJ=[
- // always visible: the window, the laptop, the football at the desk
- {id:'window',core:1,label:'The window',sub:'Toronto, right now',hit:[860,220,220,215],shapes:()=>[rect(870,230,200,190),[[970,230],[970,420]],[[870,325],[1070,325]],[[860,420],[1080,420]]]},
- {id:'built',core:1,label:'My computer',sub:'Click to open',hit:[858,468,214,118],shapes:()=>[rect(890,482,150,94),rect(896,488,138,82),[[868,580],[1062,580]]]},
- {id:'off',core:1,label:'Off the clock',sub:'The football',hit:[1076,662,72,42],shapes:()=>[arc(1110,686,27,14,0,Math.PI*2,40,-.25),[[1098,684],[1122,678]],[[1104,678],[1106,686]],[[1110,677],[1112,685]],[[1116,675],[1118,683]]]},
- // revealed when you scroll
- {id:'into',label:"What I'm into",sub:'The bookshelf',hit:[390,390,170,312],shapes:()=>{const s=[rect(400,400,150,300),[[400,475],[550,475]],[[400,550],[550,550]],[[400,625],[550,625]]];
-   const books=[[410,6,62],[420,6,55],[430,6,66],[446,6,48],[470,6,60],[482,6,52],[415,1,58],[428,1,64],[440,1,50],[458,1,61],[500,1,55],[512,1,62],[412,2,60],[425,2,48],[437,2,56],[470,2,63],[482,2,60],[494,2,52]];
-   for(const[x,row,h]of books){const base=row===6?475:row===1?550:625;s.push([[x,base],[x,base-h+(x%3)*2]])}s.push([[520,475],[540,420]]);s.push([[515,700],[515,650],[540,650],[540,700]]);return s}},
- {id:'passport',label:'Passport',sub:'28 stamps',hit:[410,368,54,34],shapes:()=>[rect(418,388,36,11),[[422,393],[450,393]]]},
- {id:'trophy',label:'Wins',sub:'The trophy',hit:[488,334,58,68],shapes:()=>[[[502,399],[530,399]],[[516,399],[516,384]],[[507,384],[525,384]],[[504,350],[506,374],[516,384],[526,374],[528,350],[504,350]],arc(504,360,7,8,Math.PI*.5,Math.PI*1.5,10),arc(528,360,7,8,-Math.PI*.5,Math.PI*.5,10)]},
- {id:'places',label:'28 countries',sub:'The globe',hit:[562,530,92,172],shapes:()=>[arc(606,585,32,32),arc(606,585,12,32,0,Math.PI*2,40),[[574,585],[638,585]],arc(606,585,40,40,Math.PI*.15,Math.PI*.85,20),[[606,625],[606,700]],[[582,700],[630,700]]]},
- {id:'poster1',label:'Cursor Hackathon',sub:'Poster',hit:[194,236,92,132],nail:[240,240],shapes:()=>[rect(200,252,80,110),[[220,252],[240,240],[260,252]]],inner:()=>{T('HACK',240,302,22,{w:900,f:'"Red Hat Display"'});T('60+',240,330,14,{c:'#9a9a9a'})}},
- {id:'poster2',label:'AI Unlocked',sub:'Poster',hit:[299,220,102,152],nail:[350,224],shapes:()=>[rect(305,236,90,130),[[330,236],[350,224],[370,236]]],inner:()=>{T('AI',350,296,34,{w:900,f:'"Red Hat Display"'});T('UNLOCKED',350,322,12,{w:700,c:'#9a9a9a'})}},
- {id:'poster3',label:'Cursor Café',sub:'Poster',hit:[414,224,92,116],nail:[460,228],shapes:()=>[rect(420,240,80,96),[[440,240],[460,228],[480,240]],arc(460,298,13,9,0,Math.PI,16),[[447,298],[473,298]],arc(476,302,5,6,-Math.PI*.5,Math.PI*.5,8)],inner:()=>{T('CAFÉ',460,274,15,{w:900,f:'"Red Hat Display"'})}},
- {id:'qbar',label:'QBarLive',sub:'The neon sign',hit:[556,262,146,86],shapes:()=>[rect(560,300,138,44),[[588,300],[600,276],[612,300]],[[646,300],[658,276],[670,300]]],inner:now=>{const fl=Math.random()<.025?.25:1;ctx.save();ctx.shadowColor='#fff';ctx.shadowBlur=16*fl;T('QBAR LIVE',629,329,19,{w:900,f:'"Red Hat Display"',a:fl});ctx.restore()}},
- {id:'clock',label:'Toronto time',sub:'The clock',hit:[1093,258,84,84],shapes:()=>{const s=[arc(1135,300,34,34)];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;s.push([[1135+Math.sin(a)*28,300-Math.cos(a)*28],[1135+Math.sin(a)*32,300-Math.cos(a)*32]])}return s},inner:now=>clockHands(now)},
- {id:'photos',label:'Photos',sub:'The corkboard',hit:[1194,228,242,162],shapes:()=>[rect(1200,235,230,150),rot(rect(1216,252,42,50),1237,277,-.08),rot(rect(1272,262,46,54),1295,289,.06),rot(rect(1334,248,40,48),1354,272,-.04),rot(rect(1384,266,34,40),1401,286,.1),rot(rect(1240,318,52,44),1266,340,.05),rot(rect(1312,326,44,42),1334,347,-.07),arc(1237,254,2.5,2.5,0,Math.PI*2,8),arc(1295,264,2.5,2.5,0,Math.PI*2,8),arc(1354,250,2.5,2.5,0,Math.PI*2,8)]},
- {id:'now',label:'Now',sub:'The notebook',hit:[790,548,72,34],shapes:()=>[[[798,579],[808,566],[856,566],[846,579],[798,579]],[[812,572],[842,572]]]},
- {id:'listen',label:'On repeat',sub:'The headphones',hit:[1128,536,54,46],shapes:()=>[arc(1154,568,18,18,Math.PI,Math.PI*2,20),rect(1132,566,8,13),rect(1168,566,8,13)]},
- {id:'media',label:'Media',sub:'The phone',hit:[1084,500,48,82],shapes:()=>[rect(1096,518,24,46),[[1104,559],[1112,559]],[[1090,580],[1126,580]],[[1092,564],[1092,580]],[[1124,564],[1124,580]]]},
- {id:'off',label:'Off the clock',sub:'The ball',hit:[1414,654,54,50],shapes:()=>[arc(1440,680,20,20),[[1434,672],[1446,672],[1450,684],[1440,691],[1430,684],[1434,672]]]},
- {id:'off',label:'Off the clock',sub:'The plate',hit:[1492,580,110,122],shapes:()=>[[[1500,620],[1592,620]],[[1546,620],[1546,700]],[[1522,700],[1570,700]],arc(1546,611,30,6),arc(1546,611,16,3),[[1586,606],[1586,580]],[[1581,592],[1581,580]],[[1591,592],[1591,580]],[[1581,592],[1591,592]]]},
- {id:'camp',label:'Camp',sub:'The paddle',hit:[1596,440,64,262],shapes:()=>[[[1642,452],[1618,612]],[[1612,610],[1603,688],[1612,700],[1624,700],[1630,690],[1626,614],[1612,610]],[[1636,452],[1648,454]]]},
- {id:'figure',core:1,label:'Ben',sub:'',hit:[655,455,135,247],shapes:null}
-];
-function rot(p,cx,cy,a){const c=Math.cos(a),s2=Math.sin(a);return p.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*s2,cy+(x-cx)*s2+(y-cy)*c])}
-const DESK=[[[760,580],[1180,580]],[[760,590],[1180,590]],[[780,590],[780,700]],[[1160,590],[1160,700]],[[1150,620],[1160,620]]];
+const DESK=[[[760,580],[1180,580]],[[760,590],[1180,590]],[[780,590],[780,700]],[[1160,590],[1160,700]]];
 const CHAIR=[[[668,618],[742,618]],[[672,618],[672,700]],[[738,618],[738,700]],[[668,618],[664,520]]];
+const BED=[[[1330,700],[1330,676]],[[1610,700],[1610,676]],rect(1314,654,312,22),[[1322,654],[1322,636],[1618,636],[1618,654]],[[1322,645],[1500,645],[1512,636]],arc(1574,628,30,9),[[1626,676],[1626,584],[1634,584],[1634,700]]];
+const LAMP=[[[1110,-900],[1110,326]],[[1084,360],[1100,326],[1120,326],[1136,360],[1084,360]]];
+let leaves=0,lampOn=null;
+const plant=()=>{const s=[[[282,700],[288,664],[326,664],[332,700]],[[307,664],[307,604]],[[307,640],[288,616]],[[307,628],[328,602]],[[307,604],[298,582]],[[307,604],[318,580]]];for(let i=0;i<leaves;i++)s.push([[307,650-i*9],[i%2?332+i*3:280-i*3,630-i*12]]);return s};
+const WINDOW=[rect(410,230,200,190),[[510,230],[510,420]],[[410,325],[610,325]],[[400,420],[620,420]]];
+const HITS=[{id:'window',label:'The window',hit:[400,220,220,210]},{id:'laptop',label:'Open the laptop',hit:[866,468,200,118]},{id:'figure',label:'Ben',hit:[655,455,135,247]},{id:'bed',label:'The bed',hit:[1310,576,330,126]},{id:'lamp',label:'The lamp',hit:[1076,318,68,50]},{id:'plant',label:'The plant',hit:[270,574,74,128]}];
 
 /* ---------- time, weather ---------- */
 function torontoHour(){if(qs.has('hour'))return +qs.get('hour');return +new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',hour:'numeric',hourCycle:'h23'}).format(new Date())}
@@ -448,6 +247,7 @@ fetch('https://api.open-meteo.com/v1/forecast?latitude=43.65&longitude=-79.38&cu
   if(!qs.has('rain')&&!qs.has('snow')){if([71,73,75,77,85,86].includes(w))wx.kind='snow';else if((w>=51&&w<=67)||(w>=80&&w<=82)||w>=95)wx.kind='rain';else if(w>=1&&w<=3)wx.kind='cloud'}}).catch(()=>{});
 const asleep=()=>{const h=torontoHour();return h>=1&&h<6};
 const night=()=>{const h=torontoHour();return h>=19||h<6};
+
 
 /* ---------- figure ---------- */
 let figMode='auto',figUntil=0,clicks=[];
@@ -466,103 +266,247 @@ function figure(t){
   else s.push([neck,[786,560],[886,572+h1]],[neck,[792,566],[900,574+h2]]);
   return s}
 
-/* ---------- clock ---------- */
-let clockSpin=0;
-function clockHands(now){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Toronto'}));const h=d.getHours()%12,m=d.getMinutes(),s=d.getSeconds();
-  const extra=now<clockSpin?Math.pow((clockSpin-now)/2200,2)*60:0;const am=(m+s/60)/60*Math.PI*2+extra,ah=(h+m/60)/12*Math.PI*2+extra/12;
-  ctx.beginPath();ctx.moveTo(1135,300);ctx.lineTo(1135+Math.sin(ah)*15,300-Math.cos(ah)*15);ctx.moveTo(1135,300);ctx.lineTo(1135+Math.sin(am)*24,300-Math.cos(am)*24);ctx.stroke()}
-/* ---------- drawing ---------- */
-const t0=performance.now();let hover=null,opened=null;
-function len(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
-function path(p,frac=1){if(frac<=0)return;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);if(frac>=1){for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.stroke();return}
-  const L=len(p)*frac;let d=0;for(let i=1;i<p.length;i++){const s=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d+s>=L){const f=(L-d)/s;ctx.lineTo(lerp(p[i-1][0],p[i][0],f),lerp(p[i-1][1],p[i][1],f));break}ctx.lineTo(p[i][0],p[i][1]);d+=s}ctx.stroke()}
-function T(s,x,y,size,o={}){ctx.save();ctx.globalAlpha*=o.a??1;ctx.font=`${o.w||500} ${size}px ${o.f||'"Red Hat Text"'},Arial,sans-serif`;ctx.fillStyle=o.c||'#fff';ctx.textAlign=o.al||'center';ctx.fillText(s,x,y);ctx.restore()}
-const trail=[];
-addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){trail.push([e.clientX,e.clientY,performance.now()]);if(trail.length>40)trail.shift()}});
-function sky(now){ // inside the window
-  ctx.save();ctx.translate(720,0);ctx.beginPath();ctx.rect(152,232,196,186);ctx.clip();
-  if(night()){ctx.beginPath();ctx.arc(305,270,14,0,7);ctx.stroke();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(312,266,13,0,7);ctx.fill();
-    for(const[x,y]of[[180,258],[214,290],[290,350],[196,370],[330,312]]){ctx.fillStyle='#fff';ctx.globalAlpha=.4+.4*Math.sin(now/600+x);ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1}
+
+
+/* ---------- the window: live Toronto sky, plus a few secrets ---------- */
+const SKIES=[null,'night','rain','snow','day'];let skyI=0,rocketT=0,winClicks=0;
+function sky(now){const m=SKIES[skyI],isNight=m?m==='night':night(),kind=m==='rain'||m==='snow'?m:m?'clear':wx.kind;
+  ctx.save();ctx.translate(260,0);ctx.beginPath();ctx.rect(152,232,196,186);ctx.clip();
+  if(isNight){ctx.beginPath();ctx.arc(305,270,14,0,7);ctx.stroke();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(312,266,13,0,7);ctx.fill();ctx.fillStyle='#fff';
+    for(const[x,y]of[[180,258],[214,280],[262,250],[196,330],[330,312],[240,296]]){ctx.globalAlpha=.35+.45*Math.abs(Math.sin(now/700+x));ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1}
   else{ctx.beginPath();ctx.arc(305,272,16,0,7);ctx.stroke();for(let i=0;i<8;i++){const a=i/8*Math.PI*2+now/4000;ctx.beginPath();ctx.moveTo(305+Math.cos(a)*22,272+Math.sin(a)*22);ctx.lineTo(305+Math.cos(a)*29,272+Math.sin(a)*29);ctx.stroke()}}
-  // skyline
-  ctx.lineWidth=1.4;ctx.beginPath();const sk=[[152,418],[152,380],[172,380],[172,360],[190,360],[190,395],[206,395],[206,340],[214,340],[214,300],[218,300],[218,340],[226,340],[226,385],[246,385],[246,370],[262,370],[262,400],[280,400],[280,375],[300,375],[300,392],[322,392],[322,366],[348,366],[348,418]];
+  if(rocketT){const k=(now-rocketT)/2800;if(k>=1)rocketT=0;else{ctx.beginPath();for(let i=0;i<=40;i++){const t=i/40*ease(k),x=(1-t)*(1-t)*236+2*(1-t)*t*244+t*t*352,y=(1-t)*(1-t)*400+2*(1-t)*t*270+t*t*236;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.globalAlpha=1-k*k;ctx.stroke();ctx.globalAlpha=1}}
+  const lw=ctx.lineWidth;ctx.lineWidth=lw*.7;ctx.beginPath();const sk=[[152,418],[152,380],[172,380],[172,360],[190,360],[190,395],[206,395],[206,340],[214,340],[214,300],[218,300],[218,340],[226,340],[226,385],[246,385],[246,370],[262,370],[262,400],[280,400],[280,375],[300,375],[300,392],[322,392],[322,366],[348,366],[348,418]];
   ctx.moveTo(...sk[0]);for(const p of sk)ctx.lineTo(...p);ctx.stroke();
-  if(wx.kind==='rain'||wx.kind==='snow'){for(let i=0;i<40;i++){const x=(152+((i*53+now/(wx.kind==='snow'?40:6))%196)),y=232+((i*97+now/(wx.kind==='snow'?18:2.2))%186);
-    if(wx.kind==='rain'){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+10);ctx.stroke()}else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+Math.sin(now/500+i)*3,y,1.6,0,7);ctx.fill()}}}
-  ctx.restore()}
-function draw(){
-  const now=performance.now(),rv=reduce?1:cl((now-t0)/2600);
-  rs+=(roomT-rs)*.06;
-  cam.x+=(camT.x-cam.x)*.09;cam.y+=(camT.y-cam.y)*.09;cam.z+=(camT.z-cam.z)*.09;
+  if(isNight&&Math.sin(now/450)>0){ctx.beginPath();ctx.arc(216,296,2.2,0,7);ctx.fill()}
+  if(kind==='rain'||kind==='snow'){for(let i=0;i<40;i++){const x=152+((i*53+now/(kind==='snow'?40:6))%196),y=232+((i*97+now/(kind==='snow'?18:2.2))%186);
+    if(kind==='rain'){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+10);ctx.stroke()}else{ctx.beginPath();ctx.arc(x+Math.sin(now/500+i)*3,y,1.6,0,7);ctx.fill()}}}
+  ctx.lineWidth=lw;ctx.restore()}
+
+/* ---------- drawing ---------- */
+const t0=performance.now();let hover=null,say=null,seenMac=false;
+function path(p,frac=1){if(frac<=0)return;ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);if(frac>=1){for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.stroke();return}
+  let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);L*=frac;let d=0;
+  for(let i=1;i<p.length;i++){const s=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d+s>=L){const f=(L-d)/s;ctx.lineTo(lerp(p[i-1][0],p[i][0],f),lerp(p[i-1][1],p[i][1],f));break}ctx.lineTo(p[i][0],p[i][1]);d+=s}ctx.stroke()}
+function T(s,x,y,size,o={}){ctx.save();ctx.globalAlpha*=o.a??1;ctx.font=`${o.w||500} ${size}px ${o.f||'"Red Hat Text"'},Arial,sans-serif`;ctx.fillStyle=o.c||'#fff';ctx.textAlign='center';ctx.fillText(s,x,y);ctx.restore()}
+function drawLap(now,z,lw,fa){const k=lapK,r=scrRect(),h1=146*r.h/r.w,x=892,w=146,h=lerp(90,h1,k),y=lerp(480,525-h1/2,k),g=lerp(3.5,(narrow?6:11)/z,k),ex=lerp(13,(narrow?2:26)/z,k);
+  ctx.globalAlpha=fa;ctx.fillStyle='#000';ctx.lineWidth=hover==='laptop'&&!macOn?lw*1.6:lw;
+  ctx.beginPath();ctx.roundRect(x-g,y-g,w+2*g,h+2*g,lerp(5,17/z,k));ctx.fill();ctx.stroke();
+  const by=y+h+g+lerp(1,5/z,k),bh=lerp(4.5,13/z,k);ctx.beginPath();ctx.roundRect(x-g-ex,by,w+2*g+2*ex,bh,bh/2);ctx.fill();ctx.stroke();
+  ctx.lineWidth=lw*.7;const nw=lerp(9,44/z,k);ctx.beginPath();ctx.roundRect(965-nw,by,nw*2,bh*.4,[0,0,bh*.3,bh*.3]);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(965,y-g/2,lerp(.55,1.7/z,k),0,7);ctx.fill();
+  if(k<.98){ctx.save();ctx.globalAlpha=fa*(1-k)*.4;ctx.beginPath();ctx.roundRect(x,y,w,h,2);ctx.stroke();ctx.clip();
+    ctx.globalAlpha=fa*(1-k)*(asleep()?.3:1);ctx.beginPath();ctx.moveTo(x+48,y+69);ctx.bezierCurveTo(x+50,y+43,x+70,y+19,x+122,y+8);ctx.stroke();
+    ctx.globalAlpha*=.35;ctx.beginPath();ctx.moveTo(x,y+69);ctx.lineTo(x+w,y+69);ctx.stroke();ctx.restore()}
+  if(!seenMac&&!macOn&&fa>=1){ctx.globalAlpha=.55+.45*Math.sin(now/380);ctx.beginPath();ctx.arc(x+w+g,y-g,3.2,0,7);ctx.fill()}
+  ctx.globalAlpha=fa;ctx.lineWidth=lw;if(hover==='laptop'&&!macOn)T('Open',965,by+bh+24,14,{c:'#9a9a9a'})}
+function draw(){const now=performance.now(),rv=reduce?1:cl((now-t0)/2600);
+  cam.x+=(camT.x-cam.x)*.075;cam.y+=(camT.y-cam.y)*.075;cam.z+=(camT.z-cam.z)*.075;lapK+=(lapT-lapK)*.075;if(Math.abs(lapT-lapK)<.0008){lapK=lapT;if(macOn)cam={...camT}}
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,vw,vh);
-  const z=S*cam.z,ox=vw/2-(cam.x+panX)*z,oy=vh/2-cam.y*z;
-  ctx.setTransform(z*dpr,0,0,z*dpr,ox*dpr,oy*dpr);
-  ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineCap='round';ctx.lineJoin='round';const lw=2.2/Math.pow(cam.z,.8);ctx.lineWidth=lw;
-  // floor, drawn out from the middle
-  const f=ease(cl(rv/.35));ctx.beginPath();ctx.moveTo(920-1400*f,G);ctx.lineTo(920+1400*f,G);ctx.stroke();
-  const list=[{id:'desk',shapes:()=>DESK},{id:'chair',shapes:()=>CHAIR},...OBJ.filter(o=>o.shapes)];
-  let ex=0;list.forEach((o,i)=>{const core=o.core||o.id==='desk'||o.id==='chair';const vis=core?1:ease(cl((rs-(ex++)*.035)/.5));
-    const fr=Math.min(ease(cl((rv-.15-i*(.45/list.length))/.35)),vis);if(fr<=0)return;const hi=hover&&o===hoverObj&&o.id!=='desk';ctx.lineWidth=hi?lw*1.7:lw;
-    ctx.globalAlpha=opened&&opened!==o.id?.35:1;ctx.save();
-    if(o.nail){const a=hover===o.id?Math.sin(now/170)*.07:Math.sin(now/1500+o.nail[0])*.01;ctx.translate(o.nail[0],o.nail[1]);ctx.rotate(a);ctx.translate(-o.nail[0],-o.nail[1])}
-    for(const s of o.shapes())path(s,fr);if(o.inner&&fr>=1){ctx.lineWidth=lw;o.inner(now)}ctx.restore()});
-  ctx.globalAlpha=1;ctx.lineWidth=lw;
-  if(rv>.55){const fa=ease(cl((rv-.55)/.3));ctx.globalAlpha=fa*(opened&&opened!=='figure'?.35:1);ctx.lineWidth=hover==='figure'?lw*1.7:lw;
+  const z=S*cam.z,ox=vw/2-cam.x*z,oy=vh/2-cam.y*z;ctx.setTransform(z*dpr,0,0,z*dpr,ox*dpr,oy*dpr);
+  ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineCap='round';ctx.lineJoin='round';const lw=2/Math.pow(cam.z,.85);ctx.lineWidth=lw;
+  const far=1-cl(lapK*1.6);ctx.globalAlpha=far;
+  if(far<=0){drawLap(now,z,lw,1);ctx.globalAlpha=1;HITS.forEach((o,i)=>hots[i].style.display='none');requestAnimationFrame(draw);return}
+  const f=ease(cl(rv/.4));ctx.beginPath();ctx.moveTo(940-2600*f,G);ctx.lineTo(940+2600*f,G);ctx.stroke();
+  [[DESK],[CHAIR],[WINDOW,'window'],[LAMP,'lamp'],[plant(),'plant'],[BED,'bed']].forEach(([g,id],i)=>{const fr=ease(cl((rv-.2-i*.07)/.35));ctx.lineWidth=id&&hover===id?lw*1.6:lw;for(const s of g)path(s,fr)});
+  ctx.lineWidth=lw;const fa=rv>.6?ease(cl((rv-.6)/.3)):0;
+  if(fa>0){if(lampOn??night()){const gr=ctx.createLinearGradient(0,360,0,700);gr.addColorStop(0,'rgba(255,255,255,.13)');gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.globalAlpha=fa*far;ctx.beginPath();ctx.moveTo(1086,362);ctx.lineTo(1134,362);ctx.lineTo(1250,700);ctx.lineTo(970,700);ctx.closePath();ctx.fill();ctx.fillStyle='#fff'}
+    ctx.globalAlpha=fa*far;ctx.lineWidth=hover==='figure'?lw*1.6:lw;
     for(const s of figure(now)){if(s[0]==='z'){T('z',s[1],s[2],22,{a:s[3]});T('z',s[1]+16,s[2]-20,15,{a:s[3]*.7})}else path(s)}
     ctx.lineWidth=lw;sky(now);
-    // the laptop screen glows with his initials, or sleeps
-    ctx.globalAlpha=fa;if(asleep())T('· · ·',965,534,18,{c:'#5e5e5e'});else T('BL',965,540,26,{w:900,f:'"Red Hat Display"'});
-    ctx.globalAlpha=1}
-  if(hover&&!opened){const o=OBJ.find(o=>o.id===hover&&o===hoverObj)||OBJ.find(o=>o.id===hover);if(o){const[x,y,w,h]=o.hit;T(o.label,x+w/2,y+h+30,17,{w:700});if(o.sub)T(o.sub,x+w/2,y+h+50,13,{c:'#9a9a9a'})}}
-  // cursor trail in screen space
-  ctx.setTransform(dpr,0,0,dpr,0,0);if(trail.length>1){for(let i=1;i<trail.length;i++){const a=1-(now-trail[i][2])/600;if(a<=0)continue;ctx.globalAlpha=a*.6;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(trail[i-1][0],trail[i-1][1]);ctx.lineTo(trail[i][0],trail[i][1]);ctx.stroke()}ctx.globalAlpha=1}
-  placeHots(z,ox,oy);
+    if(say&&now<say.until){const a=Math.min(1,(say.until-now)/400);T(say.text,708,456,17,{w:500,a})}
+    if(sndOn&&!macOn&&!asleep()&&now>figUntil&&now-lastKey>90+Math.random()*160){lastKey=now;if(Math.random()<.75)sfx('key')}}
+  drawLap(now,z,lw,cl((rv-.35)/.3));ctx.globalAlpha=1;
+  HITS.forEach((o,i)=>{const[x,y,w,h]=o.hit,b=hots[i].style;b.display=macOn?'none':'';b.left=(ox+x*z)+'px';b.top=(oy+y*z)+'px';const m=coarse?56:44,bw=Math.max(m,w*z),bh=Math.max(m,h*z);b.left=(ox+(x+w/2)*z-bw/2)+'px';b.top=(oy+(y+h/2)*z-bh/2)+'px';b.width=bw+'px';b.height=bh+'px'});
   requestAnimationFrame(draw)}
+/* ---------- sound: off until asked, and quiet ---------- */
+let AC=null,sndOn=false,sil=null,lastKey=0,nz=null;
+function silentLoop(){const n=8000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;a.setAttribute('playsinline','');return a}
+function tone(hz,dur,vol,to,when=0){const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(hz,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.05,dur/4));g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+.05)}
+function sfx(k){if(!sndOn||!AC)return;try{
+  if(k==='key'){if(!nz){nz=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const t=AC.currentTime,src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=nz;bp.type='bandpass';bp.frequency.value=1800+Math.random()*900;bp.Q.value=1.5;g.gain.setValueAtTime(.018,t);g.gain.exponentialRampToValueAtTime(.0001,t+.035);src.connect(bp);bp.connect(g);g.connect(AC.destination);src.start(t,Math.random()*.9);src.stop(t+.05)}
+  else if(k==='open'){tone(55,1.6,.14,110);tone(220,1.4,.025,440,.15)}
+  else if(k==='close')tone(110,.9,.1,55);
+  else if(k==='ping'){tone(880,.5,.05);tone(1318.5,.7,.04,0,.09)}
+  else if(k==='win')tone(620,.09,.025,760)}catch(e){}}
+const sndB=document.getElementById('snd');
+sndB.onclick=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(!sil)sil=silentLoop();sndOn=!sndOn;if(sndOn){sil.play().catch(()=>{});AC.resume();sfx('ping')}else sil.pause();sndB.textContent=sndOn?'Sound on':'Sound off';sndB.setAttribute('aria-pressed',sndOn)}catch(e){sndB.textContent='Sound unavailable'}};
+const hotsEl=document.getElementById('hots');
+const hots=HITS.map(o=>{const b=document.createElement('button');b.className='hot';b.type='button';b.setAttribute('aria-label',o.label);
+  b.onpointerenter=b.onfocus=()=>hover=o.id;b.onpointerleave=b.onblur=()=>{if(hover===o.id)hover=null};b.onclick=()=>act(o.id);hotsEl.appendChild(b);return b});
+const coarse=matchMedia('(pointer:coarse)').matches;if(coarse)document.getElementById('hint').textContent='Tap the laptop';
+const toastEl=document.getElementById('toast');let tt;function toast(s){toastEl.textContent=s;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)}
 
-/* ---------- hotspots (real buttons over each object) ---------- */
-const hotsEl=document.getElementById('hots');let hoverObj=null;
-const hots=OBJ.map(o=>{const b=document.createElement('button');b.className='hot';b.type='button';b.setAttribute('aria-label',o.sub?`${o.label}: ${o.sub}`:'Ben');
-  b.addEventListener('pointerenter',()=>{hover=o.id;hoverObj=o});b.addEventListener('pointerleave',()=>{if(hoverObj===o)hoverObj=null});b.addEventListener('pointerleave',()=>{if(hover===o.id)hover=null});
-  b.addEventListener('focus',()=>{hover=o.id;hoverObj=o});b.addEventListener('blur',()=>{hover=null});
-  b.addEventListener('click',()=>activate(o));hotsEl.appendChild(b);return b});
-function placeHots(z,ox,oy){OBJ.forEach((o,i)=>{const[x,y,w,h]=o.hit,b=hots[i].style;b.display=(o.core||rs>.9)&&!macOn?'':'none';b.left=(ox+x*z)+'px';b.top=(oy+y*z)+'px';b.width=Math.max(44,w*z)+'px';b.height=Math.max(44,h*z)+'px'})}
+/* ---------- click Ben, click the window ---------- */
+const LINES=['Hi.','One sec, shipping something.','The laptop is the interesting part.','Still here?',null,'Okay, back to work.','You really like clicking.','Fine. One more and I celebrate.','Last warning.',null];let benN=0;
+function act(id){const n=performance.now();
+  if(id==='laptop')return openMac();
+  if(id==='bed'){toast(asleep()?'He fell asleep at the desk again.':'Not yet. Still shipping.');return}
+  if(id==='lamp'){lampOn=!(lampOn??night());sfx('win');return}
+  if(id==='plant'){if(leaves<5){leaves++;sfx('win')}else toast('That is enough water.');return}
+  if(id==='figure'){const i=benN++%10,l=LINES[i];
+    if(i===4){figMode='wave';figUntil=n+2600;say={text:'Hey!',until:n+2400}}
+    else if(i===9){figMode='dance';figUntil=n+2600;say={text:'Touchdown.',until:n+2600}}
+    else say={text:asleep()&&i===0?'Zzz. It is the middle of the night in Toronto.':l,until:n+2400};return}
+  if(id==='window'){winClicks++;
+    if(winClicks===1){toast(`Toronto · ${torontoTime()}${wx.temp!=null?` · ${wx.temp}°C`:''}`);return}
+    if(winClicks%4===0){rocketT=n;toast('Liftoff.');return}
+    skyI=(skyI+1)%SKIES.length;toast(['Back to the real Toronto sky.','Night.','Rain.','Snow.','A clear day.'][skyI])}}
 
-/* ---------- panels ---------- */
-const panel=document.getElementById('panel'),pBody=document.getElementById('pBody');
-let roomT=0,rs=0,macOn=false;
-const H0=()=>narrow?{x:905,y:505,z:1.15}:{x:915,y:466,z:1.7},H1=()=>narrow?{x:860,y:560,z:1}:{x:880,y:480,z:1};
-function setHome(){camT=roomT?H1():H0()}
-function activate(o){
-  if(o.id==='built'){openMac();return}
-  if(o.id==='figure'){const n=performance.now();clicks=clicks.filter(c=>n-c<4000);clicks.push(n);
-    if(clicks.length===5){figMode='wave';figUntil=n+2600;toast('Hi.')}
-    if(clicks.length>=10){figMode='dance';figUntil=n+2600;clicks=[];toast('Touchdown.')}return}
-  if(o.id==='door'){toast('Opening the a16z story…');setTimeout(()=>location.href='/a16z',700);return}
-  if(o.id==='guest'){openGuest();return}
-  if(o.id.startsWith('poster')){openPoster(+o.id.slice(6)-1);return}
-  if(o.id==='clock'){clockSpin=performance.now()+2200;toast('Toronto · '+torontoTime());return}
-  if(o.id==='window'){toast(`Toronto · ${torontoTime()}${wx.temp!=null?` · ${wx.temp}°C`:''}${wx.kind==='rain'?' · raining':wx.kind==='snow'?' · snowing':''}`);return}
-  open(o.id,o)}
-function open(id,o){o=o||OBJ.find(x=>x.id===id);opened=id;hover=null;
-  const tpl=document.getElementById('t-'+id);pBody.innerHTML=tpl.innerHTML;panel.classList.add('on');panel.setAttribute('aria-hidden','false');panel.scrollTop=0;
-  const[x,y,w,h]=o.hit;const zz=narrow?1.7:1.9;camT={x:narrow?x+w/2:x+w/2+(vw*0.23)/(S*zz),y:narrow?y+h/2+(vh*.28)/(S*zz):y+h/2,z:zz};
-  document.getElementById('hint').style.opacity=0;closeIndex();
-  if(id==='places')initGlobe();if(id==='passport')initStamps();if(id==='photos')initBoard();setTimeout(()=>document.getElementById('close').focus({preventScroll:true}),350);
-  history.replaceState(null,'','#'+id)}
-function closePanel(){if(!opened)return;const last=opened;opened=null;panel.classList.remove('on');panel.setAttribute('aria-hidden','true');setHome();history.replaceState(null,'',location.pathname+location.search);
-  const i=OBJ.findIndex(o=>o.id===last);if(i>=0)hots[i].focus({preventScroll:true})}
-document.getElementById('close').onclick=closePanel;document.getElementById('home').onclick=()=>{closePanel();closeChat()};
+/* ---------- the computer ---------- */
+const mac=document.getElementById('mac'),mdesk=document.getElementById('mdesk'),dock=document.getElementById('dock'),hint=document.getElementById('hint');
+const EMAIL='benlewandowski000@gmail.com',XURL='https://x.com/benlewandowski_',LIURL='https://www.linkedin.com/in/ben-lewandowski-/';
+const stars=document.getElementById('stars');{let h='',r=7;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;for(let i=0;i<150;i++){const y=rnd()*740;h+=`<circle cx="${(rnd()*1600).toFixed(0)}" cy="${y.toFixed(0)}" r="${(.4+rnd()*1.1).toFixed(2)}" opacity="${(.15+rnd()*.6*(1-y/900)).toFixed(2)}"/>`}stars.innerHTML=h}
+const APPS=[
+ ['about','Notes','<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>'],
+ ['projects','Projects','<path d="M3 7a2 2 0 012-2h4l2 2.5h8a2 2 0 012 2V17a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'],
+ ['travel','Travel','<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 2.5 3 14.5 0 17M12 3.5c-3 2.5-3 14.5 0 17"/>'],
+ ['photos','Photos','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/>'],
+ ['x','X','<circle cx="12" cy="12" r="3.6"/><path d="M15.6 8.4V13a2.4 2.4 0 004.8 0v-1A8.4 8.4 0 1017 18.8"/>'],
+ ['linkedin','LinkedIn','<rect x="3" y="4.5" width="18" height="15" rx="2"/><circle cx="9" cy="10.5" r="2"/><path d="M5.8 16c.6-2 5.8-2 6.4 0M14.5 9.5h4M14.5 13h4"/>'],
+ ['mail','Mail','<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>'],
+ ['messages','Ask Ben','<path d="M5 5h14a2 2 0 012 2v8a2 2 0 01-2 2h-7l-5 3.5V17H5a2 2 0 01-2-2V7a2 2 0 012-2z"/>'],
+ ['terminal','Terminal','<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M7 9.5l3 2.5-3 2.5M12.5 15h4.5"/>']];
+dock.innerHTML=APPS.map(a=>`<button class="app" type="button" data-open="${a[0]}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${a[2]}</svg></i>${a[1]}</button>`).join('');
+const wins={};let wz=10;
+const runKey=id=>id==='notes'?'about':id;
+function closeWin(id){if(!wins[id])return;wins[id].remove();delete wins[id];dock.querySelector(`[data-open="${runKey(id)}"]`)?.classList.remove('run')}
+function mkWin(id,title,html,o={}){if(wins[id]){wins[id].style.zIndex=++wz;return wins[id]}
+  const DW=mdesk.clientWidth,DH=mdesk.clientHeight-(narrow?150:vh<560?64:112),W=narrow?DW-16:Math.min(o.w||460,DW-16),H=narrow?(o.ph||DH-12):Math.min(o.h||520,DH-12),n=Object.keys(wins).length;
+  const w=document.createElement('section');w.className='win'+(o.paper?' paper':'');w.setAttribute('aria-label',title);
+  w.style.cssText=`width:${W}px;height:${H}px;left:${narrow?8:Math.max(8,o.x??((DW-W)/2-40+(n%5)*34))}px;top:${narrow?(o.ph?DH-o.ph-6:6):Math.max(6,o.y??(18+(n%5)*26))}px;z-index:${++wz}`;
+  w.innerHTML=`<div class="tb"><button class="dot" type="button" aria-label="Close ${title}"></button>${o.url?`<div class="url">${o.url}</div>`:`<div class="ttl">${title}</div>`}</div><div class="body">${html}</div>`;
+  mdesk.appendChild(w);wins[id]=w;sfx('win');dock.querySelector(`[data-open="${runKey(id)}"]`)?.classList.add('run');
+  w.querySelector('.dot').onclick=()=>closeWin(id);w.addEventListener('pointerdown',()=>w.style.zIndex=++wz);
+  const tb=w.querySelector('.tb');let d=null;
+  tb.onpointerdown=e=>{if(e.target.closest('button')||narrow)return;d=[e.clientX,e.clientY,w.offsetLeft,w.offsetTop];tb.setPointerCapture(e.pointerId)};
+  tb.onpointermove=e=>{if(!d)return;w.style.left=cl(d[2]+e.clientX-d[0],80-W,DW-80)+'px';w.style.top=cl(d[3]+e.clientY-d[1],0,DH-40)+'px'};
+  tb.onpointerup=()=>d=null;return w}
 
-/* ---------- index ---------- */
-const idx=document.getElementById('index'),idxBtn=document.getElementById('idxBtn');
-const ROOMS=[['built',"Things I've built",'laptop'],['qbar','QBarLive','neon sign'],['media','Media','phone'],['rooms','Rooms','microphone'],['photos','Photos','corkboard'],['places','28 countries','globe'],['passport','Passport','on the shelf'],['off','Off the clock','football'],['camp','Camp','paddle'],['trophy','Wins','trophy'],['listen','On repeat','headphones'],['into',"What I'm into",'bookshelf'],['now','Now','notebook']];
-idx.innerHTML=ROOMS.map(([id,l,o])=>`<button type="button" data-id="${id}">${l}<span>${o}</span></button>`).join('')+`<button type="button" data-guest="1">Guestbook<span>by the door</span></button><button type="button" data-a16z="1">The a16z story<span>the door</span></button>`;
-idx.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a16z){location.href='/a16z';return}if(b.dataset.guest){closeIndex();openGuest();return}open(b.dataset.id)});
-idxBtn.onclick=()=>{const on=!idx.classList.contains('on');idx.classList.toggle('on',on);idxBtn.setAttribute('aria-expanded',on)};
-function closeIndex(){idx.classList.remove('on');idxBtn.setAttribute('aria-expanded','false')}
-document.getElementById('srIndex').innerHTML=ROOMS.map(r=>`<li>${r[1]}</li>`).join('');
-
-/* ---------- globe ---------- */
+const NOTES=[
+ {id:'about',t:'About me',d:'Pinned',x:'Commerce at Queen\'s, employee #4…',h:`<h1>About me</h1>
+<p>I'm studying Commerce at Queen's University. Most recently, I spent the summer in Tel Aviv at <a href="https://www.aleph.vc" target="_blank" rel="noopener">Aleph</a>, and in Fall 2027 I'm joining McKinsey full time.</p>
+<p>Right now, I'm employee #4 at an AI startup, running marketing, GTM and media. I also run <a href="https://qbarlive.ca" target="_blank" rel="noopener">QBarLive</a>, and I've built <a href="https://caseai.ca" target="_blank" rel="noopener">Case AI</a> and an app on the App Store.</p>
+<p>I'm drawn to AI, media, and the people building both. I like small, ambitious teams, getting involved early, and turning what people build into something people talk about.</p>
+<p>Always up for meeting interesting people and hearing what they're building. <a href="#" data-open="mail">Say hi.</a></p>`},
+ {id:'work',t:'Work',d:'Pinned',x:'AI startup, Cursor, McKinsey…',h:`<h1>Work</h1>
+<div class="row"><div>Employee #4, AI startup</div><span>2026 – now</span></div>
+<div class="row"><div>Growth, Cursor</div><span>2025 – now</span></div>
+<div class="row"><div>Business Analyst, McKinsey &amp; Company</div><span>Fall 2027</span></div>
+<div class="row"><div>Aleph, Tel Aviv</div><span>Summer 2026</span></div>
+<div class="row"><div>Summer Analyst, Bridgeport</div><span></span></div>
+<h3>Built</h3>
+<div class="row"><div><a href="https://qbarlive.ca" target="_blank" rel="noopener">QBarLive</a></div><span>Acquired</span></div>
+<div class="row"><div><a href="https://caseai.ca" target="_blank" rel="noopener">Case AI</a></div><span>With Ben Macklin</span></div>
+<div class="row"><div>The Renewal Radar</div><span>App Store</span></div>
+<div class="row"><div>QVibe, Queen's Applied AI Club</div><span>Co-founder</span></div>
+<div class="row"><div>The QCIB website</div><span>Co-Chair</span></div>
+<p style="margin-top:18px"><a href="#" data-open="projects">Open the Projects folder →</a></p>`},
+ {id:'ideas',t:'Startup ideas',d:'Yesterday',x:'Hinge, but for cofounders…',h:`<h1>Startup ideas</h1>
+<ul>
+<li>QBarLive, but for the gym squat rack<small>Same tech. Worse smell.</small></li>
+<li>Hinge, but for cofounders<small>Prompts: "My most irrational belief about TAM is…"</small></li>
+<li>An AI that reads the terms and conditions and just says "you're fine"</li>
+<li>LinkedIn, but you can only post what went wrong</li>
+<li>Uber for finding an open outlet in the library during exams</li>
+<li class="d">A dating app for people who both said "let's circle back"<small>Never launched. Kept circling back.</small></li>
+<li>A Chrome extension that turns "quick sync?" emails into a polite no</li>
+<li>Canadian VC, but it answers within the same fiscal year</li>
+</ul>`},
+ {id:'follow',t:'Follow up with',d:'Monday',x:'Zuckerberg, Musk, Mom…',h:`<h1>Follow up with</h1>
+<ul>
+<li>Mark Zuckerberg<small>Re: the metaverse. I have notes.</small></li>
+<li>Elon Musk<small>Can I get a seat on the first rocket? Window seat if possible.</small></li>
+<li>Sam Altman<small>Ask why my GPT keeps calling my ideas "interesting"</small></li>
+<li>Tobi Lütke<small>Canadian founder solidarity. Bring maple syrup.</small></li>
+<li class="d">Mom<small>Done. She says call more.</small></li>
+<li>Whoever is reading this<small>Seriously. <a href="#" data-open="mail">Email me.</a></small></li>
+</ul>
+<p style="font-size:14px;color:#8a877e">None of them have replied yet. Optimism is a strategy.</p>`},
+ {id:'tweets',t:'Tweet ideas',d:'Sunday',x:'every startup is a wrapper…',h:`<h1>Tweet ideas</h1>
+<ul>
+<li>every startup is a wrapper if you squint hard enough</li>
+<li>canada has more maple syrup reserves than seed funds. both are sticky</li>
+<li>my drafts folder is a better pitch deck than my pitch deck</li>
+<li>"we're AI-native" is the new "we're on the blockchain"</li>
+<li>the best growth hack is still just being early and annoying</li>
+<li class="d">quantum today is where AI was in 20__?<small>Posted. 95 views. The people weren't ready.</small></li>
+</ul>`},
+ {id:'life',t:'Life admin',d:'Last week',x:'28 countries and counting…',h:`<h1>Life admin</h1>
+<ul>
+<li class="d">Visit 28 countries</li>
+<li>Germany, San Sebastián, the Nordics</li>
+<li>Learn to say no to "quick" coffee chats<small>Unless it's you. You're fine.</small></li>
+<li>Coach flag football like it's the Super Bowl</li>
+<li class="d">Get into McKinsey</li>
+<li>Sleep before 2am<small>The laptop says otherwise.</small></li>
+</ul>`}];
+function openNotes(id){const DW=mdesk.clientWidth;
+  const w=mkWin('notes','Notes',`<div class="notes"><nav class="nlist" aria-label="Notes"><h4>Pinned</h4>${NOTES.map((n,i)=>(i===2?'<h4>Notes</h4>':'')+`<button type="button" data-note="${n.id}"><b>${n.t}</b><span>${n.d} · ${n.x}</span></button>`).join('')}</nav><article class="npage"></article></div>`,{paper:1,w:780,h:580,x:narrow?8:22,y:narrow?6:18});
+  const pg=w.querySelector('.npage'),set=k=>{const n=NOTES.find(x=>x.id===k)||NOTES[0];pg.innerHTML=`<time>${n.d==='Pinned'?'December 2026':n.d}</time>`+n.h;pg.scrollTop=0;w.querySelectorAll('[data-note]').forEach(b=>b.classList.toggle('on',b.dataset.note===n.id))};
+  w.querySelectorAll('[data-note]').forEach(b=>b.onclick=()=>set(b.dataset.note));pg.addEventListener('click',e=>{if(e.target.closest('a[href="#"]'))e.preventDefault()});set(id);w.style.zIndex=++wz}
+const OPEN={
+ about:()=>openNotes('about'),work:()=>openNotes('work'),ideas:()=>openNotes('ideas'),tweets:()=>openNotes('tweets'),
+ projects:()=>mkWin('projects','Projects',`<div class="pane"><h2>Projects</h2><p class="sub">Things I've built, bought and run.</p>
+  <div class="proj"><div class="ph">QBAR LIVE</div><div><h3>QBarLive</h3><p class="sub">Acquired · Queen's</p><p>Live line-ups at the bars around Queen's, so you know before you walk over. I didn't build it. I acquired it.</p><a href="https://qbarlive.ca" target="_blank" rel="noopener">qbarlive.ca</a></div></div>
+  <div class="proj"><img src="/a16z/img/caseai.jpg" alt="Case AI website"><div><h3>Case AI</h3><p class="sub">Built with Ben Macklin</p><p>An AI interviewer for consulting case prep. The launch post reached 26,970 people.</p><a href="https://caseai.ca" target="_blank" rel="noopener">caseai.ca</a></div></div>
+  <div class="proj"><img src="/a16z/img/renewal.jpg" alt="The Renewal Radar on the App Store"><div><h3>The Renewal Radar</h3><p class="sub">iOS · App Store</p><p>My first app. Built with AI and shipped to the App Store. The launch post reached 17,657 people.</p></div></div>
+  <div class="proj"><img src="/a16z/img/hackathon.jpg" alt="Students at the Cursor Hackathon at Queen's"><div><h3>QVibe</h3><p class="sub">Co-founded with Ben Macklin and Ray Goldberg</p><p>Queen's Applied AI Club. We ran the first Cursor Hackathon at Queen's, with 60+ students signed up, plus Cursor Café and the AI Unlocked conference.</p></div></div>
+  <div class="proj"><div class="ph">—</div><div><h3>One line</h3><p class="sub">For the a16z New Media Fellowship</p><p>My story so far, drawn in a single line.</p><a href="/a16z">Watch it</a></div></div></div>`,{w:680,h:600}),
+ travel:()=>{mkWin('travel','Travel',`<div class="pane"><h2>28 countries, 88 cities</h2><p class="sub" id="gNow">The dotted line: Toronto → Kingston → Barcelona → Tel Aviv.</p><canvas id="globe" aria-label="Globe with every city Ben has visited"></canvas><div class="ctry" id="ctry"></div><p class="sub" style="margin-top:16px">Hollow dots are next: Germany, San Sebastián and the Nordics.</p></div>`,{w:520,h:640});requestAnimationFrame(initGlobe)},
+ photos:()=>mkWin('photos','Photos',`<div class="grid">${[['hackathon',"Cursor Hackathon, Queen's"],['excel','Closing speech, Birthright Excel'],['caseai','Case AI goes live'],['renewal','First app on the App Store']].map(([k,c])=>`<figure><img src="/a16z/img/${k}.jpg" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div>`,{w:620,h:500}),
+ x:()=>mkWin('x','X · @benlewandowski_',`<div class="pane"><h2>Ben Lewandowski</h2><p class="sub">@benlewandowski_ · Toronto</p><p>What a time to be alive. Studying at Queen's, incoming McKinsey, previously Aleph.</p><a class="go" href="${XURL}" target="_blank" rel="noopener">Follow on X</a>
+  <div style="height:18px"></div>
+  <div class="post"><small>Dec 5</small><p>how many people still use Firefox or Bing as a web browser? almost none. It's entirely possible that the company to win the popular AI race has not even been born yet</p></div>
+  <div class="post"><small>Dec 3</small><p>40% of canada's high-potential founders built here last year, up from 32%, first time it's gone up since 2018. about half still head to the US so it's not fixed, I'll still take a year going our way</p></div>
+  <div class="post"><small>Dec 3</small><p>Ramp is everywhere, their logo is on every big tech show, instagram post and various graphics. Their marketing strategy should be studied.</p></div></div>`,{w:440,h:580}),
+ linkedin:()=>mkWin('linkedin','LinkedIn · Ben Lewandowski',`<div class="pane"><h2>Ben Lewandowski</h2><p class="sub">Commerce at Queen's · Incoming McKinsey · Toronto</p>
+  <div class="stats"><div><b>83,000+</b><span>impressions on five posts</span></div><div><b>2,052</b><span>followers</span></div></div><a class="go" href="${LIURL}" target="_blank" rel="noopener">Connect on LinkedIn</a>
+  <div style="height:18px"></div>
+  <div class="post"><small>Launch · 26,970 impressions</small><p>Case AI is live: an AI interviewer for case prep, built with Ben Macklin.</p></div>
+  <div class="post"><small>Announcement · 22,225 impressions</small><p>Joining McKinsey &amp; Company full time in Fall 2027.</p></div>
+  <div class="post"><small>Launch · 17,657 impressions</small><p>The Renewal Radar is on the App Store. My first app, built with AI.</p></div></div>`,{w:440,h:580}),
+ mail:()=>{const w=mkWin('mail','New message',`<form class="pane"><label class="field"><span>To</span><input value="${EMAIL}" readonly></label><label class="field"><span>Subject</span><input name="s" placeholder="Coffee chat?"></label><label class="field"><span>Message</span><textarea name="b" rows="6" placeholder="What are you building?"></textarea></label><button class="go" type="submit">Send</button> <button class="go" type="button" style="background:none;color:#fff!important;border:1px solid var(--line)">Copy address</button><p class="sub" style="margin-top:14px" role="status"></p></form>`,{w:440,h:500});
+   const f=w.querySelector('form'),st=f.querySelector('[role=status]');
+   f.onsubmit=e=>{e.preventDefault();const a=document.createElement('a');a.href=`mailto:${EMAIL}?subject=${encodeURIComponent(f.s.value)}&body=${encodeURIComponent(f.b.value)}`;a.click();st.textContent='Opening your email app to send it. If nothing opens, the address is '+EMAIL+'.'};
+   f.querySelector('[type=button]').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(EMAIL):Promise.reject()).then(()=>st.textContent='Copied.',()=>st.textContent=EMAIL)}},
+ messages:()=>{const w=mkWin('messages','Ask Ben',`<div class="mchat"><div class="mlog" aria-live="polite"></div><form><input placeholder="Ask me anything" aria-label="Message"><button type="submit">Send</button></form></div>`,{w:400,h:540});
+   const lg=w.querySelector('.mlog'),f=w.querySelector('form'),inp=f.querySelector('input');if(lg.children.length)return;
+   const add=(t,c)=>{const d=document.createElement('div');d.className='msg '+c;d.textContent=t;lg.appendChild(d);lg.scrollTop=lg.scrollHeight;return d};
+   const q=t=>{if(!t.trim())return;add(t,'me');const r=add('…','ben');setTimeout(()=>{r.textContent=answer(t);lg.scrollTop=lg.scrollHeight},450+Math.random()*350)};
+   add("Hey, it's Ben. Ask me anything. These answers come from my own notes.",'ben');const sg=document.createElement('div');sg.className='msug';
+   ['How did you get into AI?','What is QBarLive?','What are you doing now?','Where have you travelled?'].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>q(x);sg.appendChild(b)});lg.appendChild(sg);
+   f.onsubmit=e=>{e.preventDefault();q(inp.value);inp.value=''}},
+ terminal:()=>{const w=mkWin('terminal','Terminal',`<div class="term"><pre>ben-os 2.0 · type help\n</pre><form><span>›</span><input autocomplete="off" spellcheck="false" aria-label="Command"></form></div>`,{w:560,h:380});
+   const pre=w.querySelector('pre'),f=w.querySelector('form'),inp=f.querySelector('input'),out=s=>{pre.textContent+=s+'\n';pre.scrollTop=pre.scrollHeight};
+   f.onsubmit=e=>{e.preventDefault();const c=inp.value.trim(),lc=c.toLowerCase();inp.value='';out('› '+c);
+     if(lc==='help')out('whoami · ls · open <about|work|ideas|tweets|projects|travel|photos|x|linkedin|mail> · weather · ask <question> · sudo hire ben · clear · exit');
+     else if(lc==='whoami')out("ben lewandowski. commerce at queen's. builds with ai. tells people.");
+     else if(lc==='ls')out('about  work  projects/  travel/  photos/  one-line');
+     else if(lc.startsWith('open ')&&OPEN[lc.slice(5)]){out('opening '+lc.slice(5)+'…');OPEN[lc.slice(5)]()}
+     else if(lc==='weather')out(`toronto · ${torontoTime()}${wx.temp!=null?' · '+wx.temp+'°C':''} · ${wx.kind}`);
+     else if(lc.startsWith('ask '))out(answer(c.slice(4)));
+     else if(lc==='sudo hire ben'){out('permission granted.');OPEN.mail()}
+     else if(lc==='clear')pre.textContent='';else if(lc==='exit')closeWin('terminal');
+     else out(`command not found: ${c}. type help.`)};setTimeout(()=>inp.focus(),80)}
+};
+mac.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b&&OPEN[b.dataset.open])OPEN[b.dataset.open]()});
+const KB=[
+ [['who','about','yourself','ben','intro'],"I'm Ben Lewandowski, a Commerce student at Queen's, from Toronto. I build things with AI and tell people about them."],
+ [['ai','start','started','into','begin','how','get'],"I came to Queen's for kinesiology. Then I fell in love with AI, started building websites, joined clubs, and transferred into Commerce. Building with AI turned into everything else."],
+ [['qbarlive','qbar','bar','bars','line','lines','acquired'],"QBarLive (qbarlive.ca) shows the live line-ups at bars around Queen's. I didn't build it, I acquired it."],
+ [['case','caseai','interview','consulting'],"Case AI is an AI interviewer for consulting case prep, built with Ben Macklin. The launch post reached about 27,000 people."],
+ [['renewal','radar','app','store','ios','first'],"The Renewal Radar is my first app. I built it with AI and shipped it to the App Store."],
+ [['qvibe','hackathon','cursor','club','event','events'],"I co-founded QVibe, the Queen's Applied AI Club, with Ben Macklin and Ray Goldberg. We ran the first Cursor Hackathon at Queen's, with 60+ students. I've also worked on growth for Cursor since 2025."],
+ [['mckinsey','consultant','analyst','career'],"I'm joining McKinsey as a full-time Business Analyst in Fall 2027."],
+ [['aleph','israel','vc','venture','tel','aviv','tomer','excel','birthright'],"In summer 2026 I worked at Aleph in Tel Aviv alongside Tomer Diari and helped build his media presence. I also gave the closing speech at Birthright Israel Excel."],
+ [['travel','travelled','traveled','countries','country','cities','barcelona','exchange','where'],"28 countries and 88 cities so far, including an exchange in Barcelona and a summer in Tel Aviv. Next: Germany, San Sebastián and the Nordics. Open Travel for the globe."],
+ [['a16z','fellowship','media'],"I applied to the a16z New Media Fellowship because I want to learn from the people best at making the world pay attention. The 'One line' file on the desktop is the story I sent."],
+ [['now','working','startup','job','current','currently','doing'],"Right now I'm employee #4 at an AI startup, running marketing, GTM, media and hiring, while finishing Commerce at Queen's."],
+ [['linkedin','post','posts','audience','followers','x','twitter'],"Five LinkedIn posts have done 83,000+ impressions. What works for me: a specific audience, showing the thing working, and posting as a builder, not a company."],
+ [['contact','email','reach','hire','hiring','talk','meet','coffee'],"Email me at "+EMAIL+", or open Mail in the dock."]];
+function answer(q){const w=q.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean);let best=null,bs=0;for(const[k,a]of KB){let s=0;for(const t of w)if(k.includes(t))s+=t.length>3?2:1;if(s>bs){bs=s;best=a}}
+  return bs>=2?best:"I haven't written about that yet. Email me at "+EMAIL+" and I'll answer it myself."}
 const WORLD=[
  ['Canada',[['Toronto',43.65,-79.38],['Kingston',44.23,-76.49],['Sudbury',46.49,-80.99],['Montreal',45.5,-73.57],['Vancouver',49.28,-123.12],['Niagara',43.09,-79.08],['Hamilton',43.26,-79.87],['Whistler',50.12,-122.95]]],
  ['USA',[['Buffalo',42.89,-78.88],['Detroit',42.33,-83.05],['Philadelphia',39.95,-75.17],['New York',40.71,-74.01],['Jersey',40.73,-74.17],['Miami',25.76,-80.19],['Fort Lauderdale',26.12,-80.14],['Los Angeles',34.05,-118.24],['San Diego',32.72,-117.16],['Las Vegas',36.17,-115.14],['Atlanta',33.75,-84.39],['Tampa',27.95,-82.46],['Baltimore',39.29,-76.61]]],
@@ -615,234 +559,38 @@ function initGlobe(){const g=document.getElementById('globe');if(!g)return;const
   g.onpointermove=e=>{if(!drag)return;rot=drag[2]+(e.clientX-drag[0])*.4;tilt=cl(drag[3]+(e.clientY-drag[1])*.005,-1.2,1.2)};
   g.onpointerup=()=>{drag=null;g.style.cursor='grab'};frame()}
 
-/* ---------- ask ben (preview: matches questions against Ben's own notes) ---------- */
-const KB=[
- [['who','about','yourself','ben','intro'],"I'm Ben Lewandowski. I'm a Commerce student at Queen's, from Toronto. I build things with AI and tell people about them: an App Store app, an AI case interviewer, and rooms full of students building with Cursor."],
- [['ai','start','started','into','begin','how'],"I came to Queen's for kinesiology. Then I fell in love with AI, started building websites, joined clubs, and transferred into Commerce. Building with AI turned into everything else."],
- [['case','caseai','interview','consulting'],"Case AI is an AI interviewer for consulting case prep, built with Ben Macklin. You practice a case out loud, any time. The launch post reached about 27,000 people."],
- [['qbarlive','qbar','bar','bars','line','lines','acquired','acquisition'],"QBarLive (qbarlive.ca) shows the live line-ups at bars around Queen's. I didn't build it, I acquired it."],
- [['camp','summer','counsellor','counselor'],"Camp was a huge part of growing up for me. Click the paddle in the room. The full story is coming."],
- [['passport','stamps','visited','been'],"28 countries and 88 cities. Click the passport on the bookshelf for the stamps."],
- [['renewal','radar','app','store','ios','first'],"The Renewal Radar is my first app. I built it with AI and shipped it to the App Store. The launch post got 17,657 impressions."],
- [['qvibe','hackathon','cursor','club','event','events','cafe','unlocked'],"I co-founded QVibe, the Queen's Applied AI Club, with Ben Macklin and Ray Goldberg. We ran the first Cursor Hackathon at Queen's (60+ students), Cursor Café, and the AI Unlocked conference. I've also worked on growth for Cursor since 2025."],
- [['mckinsey','consultant','analyst','job','career'],"I'm joining McKinsey as a full-time Business Analyst in Fall 2027."],
- [['aleph','israel','vc','venture','tel','aviv','tomer','excel','birthright'],"In summer 2026 I worked at Aleph in Tel Aviv, alongside Tomer Diari, and helped build his media presence. I also gave the closing speech at the Birthright Israel Excel program."],
- [['barcelona','exchange','travel','countries','country','uab'],"28 countries and 88 cities so far, including an exchange at UAB in Barcelona and a summer in Tel Aviv. Next up: Germany, San Sebastián and the Nordics. Click the globe in the room."],
- [['a16z','fellowship','media','new','nmf'],"I applied to the a16z New Media Fellowship because I want to learn from the people best at making the world pay attention. You can see the story I sent at /a16z."],
- [['now','working','startup','job','current','currently','employee'],"Right now I'm employee #4 at an AI startup, running marketing, GTM, media and hiring, while finishing Commerce at Queen's."],
- [['football','flag','soccer','sport','sports','coach','camp'],"Before AI it was soccer, camp and coaching flag football. Click the football in the room for a play."],
- [['food','restaurant','eat','review','reviews'],"I review food. My top spots are coming soon to the plate in the room."],
- [['linkedin','post','posts','audience','followers','grow','viral','x','twitter'],"Five LinkedIn posts have done 83,000+ impressions and I'm at 2,052 followers. What works for me: a specific audience, showing the thing working, and posting as a builder, not a company."],
- [['canada','canadian','toronto','shopify'],"I write about Canadian tech on X every day at @benlewandowski_. I think Canada can build, and I want to help tell that story."],
- [['contact','email','reach','hire','hiring','talk','meet'],"Email me at benlewandowski000@gmail.com, or find me on X at @benlewandowski_."],
- [['genius','zone','good','best','strength'],"I'm not a genius. I work hard at a few things: building quickly with AI, and getting people to care about what I build."]
-];
-const log=document.getElementById('log'),chat=document.getElementById('chat'),askB=document.getElementById('ask');let greeted=false;
-function say(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function answer(q){const w=q.toLowerCase().replace(/[^a-z0-9#\s]/g,' ').split(/\s+/).filter(Boolean);let best=null,bs=0;
-  for(const[k,a]of KB){let s=0;for(const t of w)if(k.includes(t))s+=t.length>3?2:1;if(s>bs){bs=s;best=a}}
-  return bs>=2?best:"I haven't written about that yet. Email me at benlewandowski000@gmail.com and I'll answer it myself."}
-function ask(q){if(!q.trim())return;say(q,'me');const t=say('…','ben');setTimeout(()=>{t.textContent=answer(q);log.scrollTop=log.scrollHeight},500+Math.random()*400)}
-function openChat(){chat.classList.add('on');askB.setAttribute('aria-expanded','true');if(!greeted){greeted=true;say("Hey, it's Ben. Ask me anything. This preview answers from my own notes.",'ben');
-  const s=document.createElement('div');s.className='sugg';['How did you get into AI?','What is Case AI?','What are you doing now?','How do your posts spread?'].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>ask(x);s.appendChild(b)});log.appendChild(s)}
-  setTimeout(()=>document.getElementById('chatI').focus(),50)}
-function closeChat(){chat.classList.remove('on');askB.setAttribute('aria-expanded','false')}
-askB.onclick=()=>chat.classList.contains('on')?closeChat():openChat();document.getElementById('chatX').onclick=closeChat;
-document.getElementById('chatF').onsubmit=e=>{e.preventDefault();const i=document.getElementById('chatI');ask(i.value);i.value=''};
 
-/* ---------- terminal ---------- */
-const term=document.getElementById('term'),tout=document.getElementById('tout'),tin=document.getElementById('termI');
-const out=s=>{tout.textContent+=s+'\n';tout.scrollTop=tout.scrollHeight};
-const CMD={
- help:()=>'commands: whoami, ls, ls projects, ls countries, ls graveyard, cat now, open <room>, weather, ask <question>, sudo hire ben, clear, exit',
- whoami:()=>'ben lewandowski. commerce at queen\'s. builds with ai. tells people.',
- ls:()=>'projects/  graveyard/  rooms/  now.txt  a16z.html',
- 'ls projects':()=>'renewal-radar/   (ios, app store)\ncase-ai/         (caseai.ca)\nqbarlive/        (acquired)\nqcib-site/       (web)\nthis-site/       (you are here)',
- 'ls countries':()=>WORLD.map(w=>w[0].toLowerCase().replace(/ /g,'-')+'/').join('  ')+'\n\n28 countries · 88 cities · next: germany, san-sebastián, the nordics',
- 'ls graveyard':()=>'nothing buried yet.\nben is still deciding which ideas to admit to.',
- 'cat now':()=>'employee #4 at an ai startup · growth at cursor · queen\'s commerce · incoming mckinsey ba, fall 2027',
- 'cat now.txt':()=>CMD['cat now'](),
- weather:()=>`toronto · ${torontoTime()}${wx.temp!=null?' · '+wx.temp+'°C':''} · ${wx.kind}`,
- 'sudo hire ben':()=>{setTimeout(()=>location.href='mailto:benlewandowski000@gmail.com?subject=Hiring%20Ben',600);return'permission granted. opening mail…'},
- 'open a16z':()=>{setTimeout(()=>location.href='/a16z',400);return'opening /a16z…'}
-};
-function run(c){c=c.trim();out('› '+c);const lc=c.toLowerCase();
-  if(lc==='clear'){tout.textContent='';return}if(lc==='exit'){closeTerm();return}
-  if(lc.startsWith('open ')){const r=lc.slice(5).trim(),m={built:'built',projects:'built',media:'media',rooms:'rooms',globe:'places',places:'places',countries:'places',off:'off',football:'off',into:'into',books:'into',now:'now',qbar:'qbar',qbarlive:'qbar',passport:'passport',photos:'photos',camp:'camp',wins:'trophy',trophy:'trophy',music:'listen',listen:'listen'};
-    if(r==='a16z'){out(CMD['open a16z']());return}if(m[r]){out('opening '+r+'…');closeTerm();open(m[r]);return}out('no room called '+r+'. try: built, qbar, media, rooms, photos, globe, passport, off, camp, wins, music, into, now');return}
-  if(lc.startsWith('ask ')){out(answer(c.slice(4)));return}
-  if(lc==='sudo')return out('nice try.');
-  out(CMD[lc]?CMD[lc]():`command not found: ${c}. type help.`)}
-function openTerm(){term.classList.add('on');if(!tout.textContent)out('ben-os 1.0 · type help');setTimeout(()=>tin.focus(),20)}
-function closeTerm(){term.classList.remove('on')}
-document.getElementById('termF').onsubmit=e=>{e.preventDefault();run(tin.value);tin.value=''};
-
-/* ---------- keys: '/', esc, and the secret phrase ---------- */
-const fin=document.getElementById('finale'),flp=document.getElementById('fl');let typed='';
-function finale(){fin.classList.add('on');const L=flp.getTotalLength();flp.style.strokeDasharray=L;flp.style.strokeDashoffset=L;flp.getBoundingClientRect();flp.style.transition='stroke-dashoffset 1.6s ease';flp.style.strokeDashoffset=0}
-fin.onclick=()=>fin.classList.remove('on');
-addEventListener('keydown',e=>{const inField=/INPUT|TEXTAREA/.test(document.activeElement.tagName);
-  if(e.key==='Escape'){const ov=document.querySelector('.ovl.on');if(ov){ov.classList.remove('on');return}if(macOn){closeMac();return}if(fin.classList.contains('on'))fin.classList.remove('on');else if(term.classList.contains('on'))closeTerm();else if(chat.classList.contains('on'))closeChat();else if(idx.classList.contains('on'))closeIndex();else closePanel();return}
-  if(inField)return;
-  if(e.key==='/'){e.preventDefault();openTerm();return}
-  if(e.key.length===1){typed=(typed+e.key.toLowerCase()).slice(-12);if(typed.endsWith('what a time'))finale()}});
-
-/* ---------- drag to pan on small screens ---------- */
-let pd=null;cv.addEventListener('pointerdown',e=>{if(narrow&&!opened&&roomT)pd=[e.clientX,panX]});
-addEventListener('pointermove',e=>{if(pd)panX=cl(pd[1]-(e.clientX-pd[0])/S,-560,560)});addEventListener('pointerup',()=>pd=null);
-
-/* ---------- the computer ---------- */
-const mac=document.getElementById('mac'),mdesk=document.getElementById('mdesk');
-const ICON={
- x:'<path d="M5 5l14 14M19 5L5 19"/>',
- linkedin:'<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6a1 1 0 011-1h4a1 1 0 011 1v2M4 13h16"/>',
- instagram:'<rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M8 7l1.5-2h5L16 7"/><circle cx="12" cy="13" r="3.4"/>',
- safari:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 2.6 14.6 0 17M12 3.5c-2.6 2.4-2.6 14.6 0 17"/>',
- chrome:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 5v4"/>',
- zoom:'<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/>',
- gmail:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
- messages:'<path d="M4 6h11a2 2 0 012 2v5a2 2 0 01-2 2H9l-4 3v-3H4a2 2 0 01-2-2V8a2 2 0 012-2z"/><path d="M19 9h1a2 2 0 012 2v4a2 2 0 01-2 2h-1v2l-3-2"/>',
- granola:'<path d="M3 11h18a9 7 0 01-18 0z"/><circle cx="8" cy="8.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="8.5" r="1"/>',
- slack:'<path d="M9 3l-2 18M17 3l-2 18M4 8.5h16M3.5 15.5h16"/>',
- notes:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>',
- spotify:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
- claude:'<path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/>',
- gpt:'<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="2.5"/>',
- calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
- photos:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/>'
-};
-const APPS=[['x','X'],['linkedin','LinkedIn'],['instagram','Instagram'],null,['safari','Safari'],['chrome','Chrome'],['zoom','Zoom'],['gmail','Gmail'],['messages','Messages'],['slack','Slack'],null,['granola','Granola'],['notes','Notes'],['calendar','Calendar'],['photos','Photos'],['spotify','Spotify'],null,['claude','Claude'],['gpt','ChatGPT']];
-const dock=document.getElementById('dock');
-dock.innerHTML=APPS.map(a=>a?`<button class="app" type="button" data-app="${a[0]}" aria-label="${a[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[a[0]]}</svg><span class="tip">${a[1]}</span></button>`:'<span class="dsep"></span>').join('');
-const link=u=>window.open(u,'_blank','noopener');
-const wins={};let wz=10;
-function markRun(id,on){const map={browser:['safari','chrome'],chat:['messages','claude','gpt']};(map[id]||[id]).forEach(k=>dock.querySelector(`[data-app="${k}"]`)?.classList.toggle('run',on))}
-function focusWin(w){w.style.zIndex=++wz}
-function closeWin(id){if(!wins[id])return;wins[id].remove();delete wins[id];markRun(id,false)}
-function mkWin(id,title,html,o={}){if(wins[id]){focusWin(wins[id]);return wins[id]}
-  const DW=mdesk.clientWidth,DH=mdesk.clientHeight-84,W=Math.min(o.w||440,DW-16),H=Math.min(o.h||500,DH-10),n=Object.keys(wins).length;
-  const w=document.createElement('section');w.className='win';w.setAttribute('aria-label',title);
-  w.style.width=W+'px';w.style.height=H+'px';w.style.left=(o.x??Math.max(8,(DW-W)/2+60+(n%4)*28))+'px';w.style.top=(o.y??Math.max(8,40+(n%4)*28))+'px';
-  w.innerHTML=`<div class="tb"><button class="dot" type="button" aria-label="Close ${title}"></button><i></i><i></i>${o.url?`<div class="url">${o.url}</div>`:`<div class="ttl">${title}</div>`}</div><div class="body">${html}</div>`;
-  mdesk.appendChild(w);wins[id]=w;focusWin(w);markRun(id,true);
-  w.querySelector('.dot').onclick=()=>closeWin(id);w.addEventListener('pointerdown',()=>focusWin(w));
-  const tb=w.querySelector('.tb');let d=null;
-  tb.onpointerdown=e=>{if(e.target.closest('button'))return;d=[e.clientX,e.clientY,w.offsetLeft,w.offsetTop];tb.setPointerCapture(e.pointerId)};
-  tb.onpointermove=e=>{if(!d)return;w.style.left=cl(d[2]+e.clientX-d[0],80-W,DW-80)+'px';w.style.top=cl(d[3]+e.clientY-d[1],0,DH-38)+'px'};
-  tb.onpointerup=()=>d=null;return w}
-const HOME=`<div class="lab">About</div>
-<p>I'm studying Commerce at Queen's University. Most recently, I spent the summer in Tel Aviv at <a href="https://www.aleph.vc" target="_blank" rel="noopener">Aleph</a>, and in Fall 2027 I'm joining <a href="https://www.mckinsey.com" target="_blank" rel="noopener">McKinsey</a> full time.</p>
-<p>Right now, I'm employee #4 at an AI startup, running marketing, GTM and media. I also run <a href="https://qbarlive.ca" target="_blank" rel="noopener">QBarLive</a>, and I've built <a href="https://caseai.ca" target="_blank" rel="noopener">Case AI</a> and an app on the App Store.</p>
-<p>I'm drawn to AI, media, and the people building both. I like small, ambitious teams, getting involved early, and turning what people build into something people talk about.</p>
-<p>I'm always up for meeting interesting people and hearing about what they're building. <a href="mailto:benlewandowski000@gmail.com">Say hi.</a></p>`;
-const WORK=`<div class="lab">Work</div>
-<div class="row"><div>Employee #4, AI startup</div><span>2026 – now</span></div>
-<div class="row"><div>Growth, Cursor</div><span>2025 – now</span></div>
-<div class="row"><div>Business Analyst, McKinsey &amp; Company</div><span>Fall 2027</span></div>
-<div class="row"><div>Aleph, Tel Aviv</div><span>Summer 2026</span></div>
-<div class="row"><div>Summer Analyst, Bridgeport</div><span></span></div>
-<div class="lab">Built</div>
-<div class="row"><div><a href="https://qbarlive.ca" target="_blank" rel="noopener">QBarLive</a>, live bar lines at Queen's</div><span>Acquired</span></div>
-<div class="row"><div><a href="https://caseai.ca" target="_blank" rel="noopener">Case AI</a>, an AI case interviewer</div><span>With Ben Macklin</span></div>
-<div class="row"><div>The Renewal Radar</div><span>App Store</span></div>
-<div class="row"><div>The QCIB website</div><span>Co-Chair</span></div>
-<div class="lab">Rooms</div>
-<div class="row"><div>QVibe, Queen's Applied AI Club</div><span>Co-founder</span></div>
-<div class="row"><div>The first Cursor Hackathon at Queen's</div><span>60+ students</span></div>
-<div class="row"><div>Birthright Israel Excel, closing speech</div><span>Tel Aviv</span></div>`;
-function openBrowser(tab){const w=mkWin('browser','benlewandowski.com',`<div class="bm"><div class="wrap"><header><span class="nm">Ben Lewandowski</span><nav><a data-tab="home">Home</a><a data-tab="work">Work</a></nav></header><div class="pg"></div></div></div>`,{url:'benlewandowski.com',w:920,h:9999,x:Math.max(8,(mdesk.clientWidth-Math.min(920,mdesk.clientWidth-16))/2),y:14});
-  const pg=w.querySelector('.pg'),set=t=>{pg.innerHTML=t==='work'?WORK:HOME;w.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t));w.querySelector('.body').scrollTop=0};
-  w.querySelectorAll('nav a').forEach(a=>{a.tabIndex=0;a.onclick=()=>set(a.dataset.tab);a.onkeydown=e=>{if(e.key==='Enter')set(a.dataset.tab)}});set(tab||'home')}
-function openChat2(title){const w=mkWin('chat',title,`<div class="mchat"><div class="mlog"></div><form><input placeholder="Ask me anything" aria-label="Message Ben"><button type="submit">Send</button></form></div>`,{w:400,h:520});
-  w.querySelector('.ttl').textContent=title;const lg=w.querySelector('.mlog'),f=w.querySelector('form'),inp=w.querySelector('input');
-  const add=(t,c)=>{const d=document.createElement('div');d.className='msg '+c;d.textContent=t;lg.appendChild(d);lg.scrollTop=lg.scrollHeight;return d};
-  const q=t=>{if(!t.trim())return;add(t,'me');const r=add('…','ben');setTimeout(()=>{r.textContent=answer(t);lg.scrollTop=lg.scrollHeight},450+Math.random()*350)};
-  if(!lg.children.length){add("Hey, it's Ben. Ask me anything. For now I answer from my own notes.",'ben');const sg=document.createElement('div');sg.className='msug';['How did you get into AI?','What is QBarLive?','What are you doing now?','Where have you travelled?'].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>q(x);sg.appendChild(b)});lg.appendChild(sg)}
-  f.onsubmit=e=>{e.preventDefault();q(inp.value);inp.value=''};setTimeout(()=>inp.focus(),60)}
-function openPhotos(){const tiles=[['/a16z/img/hackathon.jpg','Cursor Hackathon, Queen\'s'],['/a16z/img/excel.jpg','Excel closing, Tel Aviv'],['/a16z/img/caseai.jpg','Case AI launch'],['/a16z/img/renewal.jpg','The Renewal Radar']].map(([s2,c])=>`<figure><img src="${s2}" alt="${c}"><figcaption>${c}</figcaption></figure>`).join('')
-  +WORLD.map(([n,cs])=>`<figure><div class="tile"><b>${n}</b><small>${cs.length>1?cs.length+' cities':cs[0][0]===n?'':cs[0][0]}</small></div></figure>`).join('');
-  mkWin('photos','Photos · 28 countries, 88 cities',`<div class="wall">${tiles}</div>`,{w:640,h:520})}
-function openCal(){const d=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Toronto'})),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
-  let g='<b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b>'+'<span></span>'.repeat(first);for(let i=1;i<=days;i++)g+=`<span class="${i===d.getDate()?'t':''}">${i}</span>`;
-  mkWin('calendar','Calendar',`<div class="pane"><h3>${d.toLocaleString('en-CA',{month:'long'})} ${y}</h3><div class="cal">${g}</div><h3>Coming up</h3><ul><li>a16z New Media Fellowship, applied</li><li>Fall 2027: Business Analyst at McKinsey</li><li class="todo">Next event: Ben to add</li></ul><p><a href="mailto:benlewandowski000@gmail.com?subject=Coffee%20chat">Book a coffee chat →</a></p></div>`,{w:380,h:560})}
-function openGranola(){mkWin('granola','Granola · Meeting notes',`<div class="pane"><p class="muted">Notes to self, December 2026</p><h3>Now</h3><ul><li>Employee #4 at an AI startup: marketing, GTM, media, hiring</li><li>Growth at Cursor</li><li>Running QBarLive</li><li>Finishing Commerce at Queen's</li></ul><h3>Next</h3><ul><li>a16z New Media Fellowship</li><li>McKinsey, Fall 2027</li><li>Germany, San Sebastián, the Nordics</li></ul></div>`,{w:420,h:470})}
-function openNotes(){mkWin('notes','Notes',`<div class="pane"><h3>What I'm into</h3><ul><li>Building with AI tools</li><li>Building in public</li><li>Canadian and Israeli tech</li><li>Distribution, and why some things spread</li></ul><h3>Media diet</h3><p>X for tech, replies, posting and speaking my mind. LinkedIn, TikTok and Instagram for consumption.</p><h3>Reading</h3><p><a href="https://medium.com/aleph-vc/why-we-are-so-optimistic-about-israel-9b41a0a7ec1f" target="_blank" rel="noopener">Why we are so optimistic about Israel</a>, Aleph</p><h3>Ideas graveyard</h3><p class="todo">Nothing buried yet.</p></div>`,{w:420,h:520})}
-function openSpotify(){mkWin('spotify','Spotify · On repeat',`<div class="pane"><h3>On repeat</h3><p class="todo">Playlist coming. Ben will drop the link here.</p></div>`,{w:360,h:260})}
-const ACT={
- x:()=>link('https://x.com/benlewandowski_'),linkedin:()=>link('https://www.linkedin.com/in/ben-lewandowski-/'),instagram:()=>toast('Instagram is coming soon.'),
- safari:()=>openBrowser('home'),chrome:()=>openBrowser('work'),zoom:()=>{location.href='mailto:benlewandowski000@gmail.com?subject=Zoom%20call%3F'},gmail:()=>{location.href='mailto:benlewandowski000@gmail.com'},
- messages:()=>openChat2('Messages · Ben'),slack:()=>toast('Slack is invite-only for now.'),granola:openGranola,notes:openNotes,calendar:openCal,photos:openPhotos,spotify:openSpotify,
- claude:()=>openChat2('Claude · Ask Ben'),gpt:()=>openChat2('ChatGPT · Ask Ben')};
-dock.addEventListener('click',e=>{const b=e.target.closest('.app');if(b&&ACT[b.dataset.app])ACT[b.dataset.app]()});
-function tickClock(){const el=document.getElementById('mclock');if(el)el.textContent=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',weekday:'short',hour:'numeric',minute:'2-digit'}).format(new Date())}
+function tickClock(){document.getElementById('mclock').textContent=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Toronto',weekday:'short',hour:'numeric',minute:'2-digit'}).format(new Date())}
 setInterval(tickClock,15000);tickClock();
-function openMac(){if(macOn)return;macOn=true;opened='built';hover=null;camT={x:965,y:529,z:(vw/(S*138))*1.06};document.getElementById('hint').style.opacity=0;closeIndex();closeChat();
-  setTimeout(()=>{mac.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>{mac.classList.add('show');if(!wins.browser)openBrowser('home');setTimeout(()=>document.getElementById('lid').focus({preventScroll:true}),400)}))},900);
-  history.replaceState(null,'','#computer')}
-function closeMac(){if(!macOn)return;mac.classList.remove('show');setTimeout(()=>{mac.classList.remove('on');macOn=false;opened=null;setHome();document.getElementById('hint').style.opacity=1},550);history.replaceState(null,'',location.pathname+location.search)}
+const noteEl=document.getElementById('note');noteEl.textContent=(who?who+', start':'Start')+' with Projects. Then say hi. — Ben';
+if(who)document.title='Hi '+who+' · Ben Lewandowski';
+let seq=[];
+function notify(title,body,open){const n=document.createElement('button');n.type='button';n.className='notif';n.innerHTML='<small>now</small><b></b><span></span>';n.querySelector('b').textContent=title;n.querySelector('span').textContent=body;
+  mdesk.appendChild(n);requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.add('in')));sfx('ping');const gone=()=>{n.classList.remove('in');setTimeout(()=>n.remove(),600)};
+  n.onclick=e=>{e.stopPropagation();OPEN[open]();gone()};seq.push(setTimeout(gone,2600))}
+function midUse(){const later=(f,ms)=>seq.push(setTimeout(f,reduce?0:ms));
+  later(()=>openNotes('about'),700);
+  later(()=>{const DW=mdesk.clientWidth,DH=mdesk.clientHeight,W=Math.min(360,DW-16);
+    const w=mkWin('draft','Draft · X',`<div class="draft"><p></p><div><span>Draft, not posted</span><button class="go" type="button">Post</button></div></div>`,{w:360,h:220,ph:170,x:Math.max(8,DW-W-(narrow?8:112)),y:Math.max(60,DH-(narrow?420:400))});
+    const p=w.querySelector('p'),text=(who||'someone')+' just opened my laptop. what a time to be alive';let i=0;
+    w.querySelector('.go').onclick=()=>toast('Nice try. Ben posts his own.');
+    const g=document.createElementNS('http://www.w3.org/2000/svg','svg');g.setAttribute('viewBox','0 0 18 22');g.setAttribute('class','ghost');g.innerHTML='<path d="M2 2v15l4-4 3 7 3-1.4-3-6.6h6z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/>';
+    if(!reduce&&!narrow){mdesk.appendChild(g);g.style.transform=`translate(${DW*.42}px,${DH*.5}px)`;requestAnimationFrame(()=>requestAnimationFrame(()=>g.style.transform=`translate(${w.offsetLeft+60}px,${w.offsetTop+84}px)`))}
+    const kill=()=>{g.style.opacity=0;setTimeout(()=>g.remove(),500);mac.removeEventListener('pointermove',mv)};let mvN=0;const mv=()=>{if(++mvN>12)kill()};mac.addEventListener('pointermove',mv);
+    const ty=setInterval(()=>{if(!wins.draft){clearInterval(ty);kill();return}p.textContent=text.slice(0,++i);sfx('key');if(i>=text.length){clearInterval(ty);g.style.transform=`translate(${w.offsetLeft+W-58}px,${w.offsetTop+186}px)`;setTimeout(kill,1500)}},reduce?0:62)},1500);
+  later(()=>notify('Ask Ben',(who?who+', you':'You')+' found my laptop. Ask me anything.','messages'),7200)}
+function openMac(){if(macOn)return;macOn=true;document.body.classList.add('in');lapT=1;hover=null;hint.style.opacity=0;camT=macCam();layMac();sfx('open');if(asleep())toast('He left it unlocked.');
+  setTimeout(()=>{mac.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>{mac.classList.add('show');if(!seenMac){seenMac=true;midUse()}}))},reduce?0:1250);
+  try{history.replaceState(null,'','#computer')}catch(e){}}
+function closeMac(){if(!macOn||!mac.classList.contains('show'))return;mac.classList.remove('show');sfx('close');setTimeout(()=>{mac.classList.remove('on');macOn=false;lapT=0;camT=home();document.body.classList.remove('in');hots[1].focus({preventScroll:true})},450);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 document.getElementById('lid').onclick=closeMac;
+addEventListener('keydown',e=>{if(e.key!=='Escape'||!macOn)return;const top=Object.entries(wins).sort((a,b)=>b[1].style.zIndex-a[1].style.zIndex)[0];if(top){closeWin(top[0]);return}closeMac()});
 
-/* ---------- scroll: reveal the rest of the room ---------- */
-const hintEl=document.getElementById('hint'),coarse=matchMedia('(pointer:coarse)').matches;
-function setRoom(v){if(opened||macOn||v===roomT)return;roomT=v;setHome();document.body.classList.toggle('full',!!v);
-  hintEl.innerHTML=v?(coarse?'Tap anything. Swipe down to tidy up.':'Everything in the room is a door. Curious? Press <kbd>/</kbd>'):(coarse?'Tap the computer. Swipe up for more.':'Click the computer. Scroll for more.')}
-addEventListener('wheel',e=>{if(opened||macOn||term.classList.contains('on')||(e.target.closest&&e.target.closest('#chat,#panel,.ovl')))return;if(Math.abs(e.deltaY)<6)return;setRoom(e.deltaY>0?1:0)},{passive:true});
-let sw=null;addEventListener('touchstart',e=>{sw=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
-addEventListener('touchend',e=>{if(!sw||opened||macOn)return;const dx=e.changedTouches[0].clientX-sw[0],dy=e.changedTouches[0].clientY-sw[1];sw=null;if(Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)*1.3&&!e.target.closest('#chat,#panel,.ovl,#term'))setRoom(dy<0?1:0)},{passive:true});
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)||opened||macOn)return;if(e.key==='ArrowDown'||e.key==='PageDown')setRoom(1);if(e.key==='ArrowUp'||e.key==='PageUp')setRoom(0)});
-
-/* ---------- posters ---------- */
-const POSTERS=[
- {t:'Cursor<br>Hackathon',s:"QUEEN'S · THE FIRST ONE",b:'60+',bs:'students signed up',img:'/a16z/img/hackathon.jpg',cap:"The first Cursor Hackathon at Queen's, run by QVibe."},
- {t:'AI<br>Unlocked',s:'A FULL CONFERENCE',b:'',bs:'',img:null,cap:'A full-day conference on building with AI.'},
- {t:'Cursor<br>Café',s:'BUILD · COFFEE · TALK',b:'',bs:'',img:null,cap:'Workshops and coffee for students building with Cursor.'}];
-const lb=document.getElementById('lb'),card=document.getElementById('card');
-function openPoster(i){const p=POSTERS[i];document.getElementById('cf').innerHTML=(p.b?`<div class="pb">${p.b}<small>${p.bs}</small></div>`:'')+`<div class="pt">${p.t}</div><div class="ps">${p.s}</div>`;
-  document.getElementById('cb').innerHTML=(p.img?`<img src="${p.img}" alt="">`:'<div class="ph">Photo coming</div>')+`<p>${p.cap}</p>`;card.classList.remove('flip');lb.classList.add('on');setTimeout(()=>card.focus(),50)}
-card.onclick=()=>card.classList.toggle('flip');card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();card.classList.toggle('flip')}};
-document.querySelectorAll('.ovl').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.hasAttribute('data-close'))o.classList.remove('on')}));
-
-/* ---------- guestbook ---------- */
-const gb=document.getElementById('gb'),sig=document.getElementById('sig'),sc=sig.getContext('2d');let stroke=[],drawing=false;
-const loadSigs=()=>{try{return JSON.parse(localStorage.getItem('bl-guestbook')||'[]')}catch(e){return[]}};
-function sigFit(){const r=sig.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);sig.width=r.width*d;sig.height=r.height*d;sc.setTransform(d,0,0,d,0,0);sc.strokeStyle='#fff';sc.lineWidth=2.4;sc.lineCap='round';sc.lineJoin='round'}
-function renderSigs(){const L=loadSigs();document.getElementById('gbList').innerHTML=L.slice(-12).reverse().map(g=>`<figure><svg viewBox="0 0 100 40" preserveAspectRatio="xMidYMid meet"><polyline points="${g.p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><figcaption>${g.n.replace(/[<&]/g,'')}</figcaption></figure>`).join('')}
-function openGuest(){gb.classList.add('on');requestAnimationFrame(()=>{sigFit();stroke=[];renderSigs()})}
-sig.onpointerdown=e=>{drawing=true;sig.setPointerCapture(e.pointerId);const r=sig.getBoundingClientRect();if(stroke.length){sc.clearRect(0,0,r.width,r.height);stroke=[]}stroke.push([e.clientX-r.left,e.clientY-r.top]);sc.beginPath();sc.moveTo(...stroke[0])};
-sig.onpointermove=e=>{if(!drawing)return;const r=sig.getBoundingClientRect(),q=[e.clientX-r.left,e.clientY-r.top];stroke.push(q);sc.lineTo(...q);sc.stroke()};
-sig.onpointerup=()=>drawing=false;
-document.getElementById('gbClear').onclick=()=>{const r=sig.getBoundingClientRect();sc.clearRect(0,0,r.width,r.height);stroke=[]};
-document.getElementById('gbSave').onclick=()=>{if(stroke.length<4){toast('Draw your signature first.');return}
-  const xs=stroke.map(q=>q[0]),ys=stroke.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0||1,h=Math.max(...ys)-y0||1,k=Math.min(92/w,34/h);
-  const pts=stroke.filter((q,i)=>i%2===0).map(q=>[+((q[0]-x0)*k+(100-w*k)/2).toFixed(1),+((q[1]-y0)*k+(40-h*k)/2).toFixed(1)]);
-  const L=loadSigs();L.push({n:(document.getElementById('gbn').value||'Anonymous').slice(0,40),p:pts});try{localStorage.setItem('bl-guestbook',JSON.stringify(L))}catch(e){}
-  document.getElementById('gbClear').click();document.getElementById('gbn').value='';renderSigs();toast('Signed. Thanks for stopping by.')};
-
-/* ---------- passport stamps ---------- */
-function initStamps(){const el=document.getElementById('stamps');if(!el)return;
-  el.innerHTML=WORLD.map(([n,cs],i)=>{const r=((i*37)%17-8);return`<div class="stamp${i%3===1?' sq':''}" style="--r:${r}deg;animation-delay:${i*45}ms">${n}<small>${cs.length===1&&cs[0][0]===n?'':cs.length+(cs.length>1?' cities':' city')}</small></div>`}).join('')
-   +['Germany','San Sebastián','The Nordics'].map((n,i)=>`<div class="stamp next" style="--r:${i*5-4}deg;animation-delay:${(WORLD.length+i)*45}ms">${n}<small>next</small></div>`).join('')}
-
-/* ---------- corkboard ---------- */
-const PHOTOS=[['/a16z/img/hackathon.jpg','Cursor Hackathon, Queen\'s'],['/a16z/img/excel.jpg','Closing speech, Excel'],['/a16z/img/caseai.jpg','Case AI goes live'],['/a16z/img/renewal.jpg','First app on the App Store'],[null,'Camp (photo coming)'],[null,'Flag football (photo coming)'],[null,'Barcelona (photo coming)']];
-function initBoard(){const b=document.getElementById('board');if(!b)return;const W=b.clientWidth;let zTop=10;
-  b.innerHTML=PHOTOS.map(([src,cap],i)=>{const col=i%3,row=Math.floor(i/3),x=12+col*((W-190)/2)+(i*13%20),y=16+row*180+(i*29%26),r=((i*41)%13)-6;
-    return`<div class="pol" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)">${src?`<img src="${src}" alt="${cap}">`:`<div class="ph">${cap.split(' (')[0]}<br>photo coming</div>`}<p>${cap.replace(' (photo coming)','')}</p></div>`}).join('');
-  b.querySelectorAll('.pol').forEach(p=>{let d=null;p.onpointerdown=e=>{d=[e.clientX,e.clientY,p.offsetLeft,p.offsetTop];p.setPointerCapture(e.pointerId);p.style.zIndex=++zTop};
-    p.onpointermove=e=>{if(!d)return;p.style.left=cl(d[2]+e.clientX-d[0],-40,b.clientWidth-130)+'px';p.style.top=cl(d[3]+e.clientY-d[1],-20,b.clientHeight-120)+'px'};p.onpointerup=()=>d=null})}
-
-/* ---------- toast ---------- */
-const toastEl=document.getElementById('toast');let tt;function toast(s){toastEl.textContent=s;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)}
-
-/* ---------- console hello ---------- */
-console.log('%cWhat a time to be alive.','font:900 22px "Red Hat Display",sans-serif;color:#fff;background:#000;padding:8px 12px');
-console.log("You opened the console. You're my kind of person.\nPress / on the page for the terminal, or email benlewandowski000@gmail.com.");
-
-size();requestAnimationFrame(draw);
-hintEl.textContent=coarse?'Tap the computer. Swipe up for more.':'Click the computer. Scroll for more.';
-let nameTaps=[];document.getElementById('home').addEventListener('click',()=>{const n=performance.now();nameTaps=nameTaps.filter(t=>n-t<1500);nameTaps.push(n);if(nameTaps.length>=3){nameTaps=[];openTerm()}});
-if(location.hash){const id=location.hash.slice(1);if(id==='computer')setTimeout(openMac,1500);else if(document.getElementById('t-'+id)){setTimeout(()=>{roomT=1;rs=1;document.body.classList.add('full');open(id)},1400)}}
-setTimeout(()=>document.getElementById('hint').style.opacity=opened?0:1,2600);document.getElementById('hint').style.opacity=0;
+console.log('%cWhat a time to be alive.','font:900 22px sans-serif;color:#fff;background:#000;padding:8px 12px');
+console.log("You opened the console. You're my kind of person. "+EMAIL);
+size();cam={...camT};requestAnimationFrame(draw);
+if(location.hash==='#computer')setTimeout(openMac,1400);
+setTimeout(()=>{if(!macOn){hint.style.opacity=1;if(who)say={text:'Hi '+who+'.',until:performance.now()+4000}}},2900);
 }
 </script>
 </body>
